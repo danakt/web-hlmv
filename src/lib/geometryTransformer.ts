@@ -187,30 +187,28 @@ export const calcRotations = (
   // TODO: Do something about it
   s = 0
 ): mat4[] => {
-  const boneQuaternions: quat[] = modelData.bones.map(
-    (_, boneIndex): quat =>
-      calcBoneQuaternion(
-        frame,
-        modelData.bones[boneIndex],
-        modelData.animations[sequenceIndex][boneIndex].offset,
-        modelData.animValues,
-        sequenceIndex,
-        boneIndex,
-        s
-      )
+  const boneQuaternions: quat[] = modelData.bones.map((_, boneIndex): quat =>
+    calcBoneQuaternion(
+      frame,
+      modelData.bones[boneIndex],
+      modelData.animations[sequenceIndex][boneIndex].offset,
+      modelData.animValues,
+      sequenceIndex,
+      boneIndex,
+      s
+    )
   );
 
-  const bonesPositions: vec3[] = modelData.bones.map(
-    (_, boneIndex): vec3 =>
-      getBonePositions(
-        frame,
-        modelData.bones[boneIndex],
-        modelData.animations[sequenceIndex][boneIndex].offset,
-        modelData.animValues,
-        sequenceIndex,
-        boneIndex,
-        s
-      )
+  const bonesPositions: vec3[] = modelData.bones.map((_, boneIndex): vec3 =>
+    getBonePositions(
+      frame,
+      modelData.bones[boneIndex],
+      modelData.animations[sequenceIndex][boneIndex].offset,
+      modelData.animValues,
+      sequenceIndex,
+      boneIndex,
+      s
+    )
   );
 
   for (const axis of [MOTION_X, MOTION_X, MOTION_Z]) {

@@ -90,23 +90,22 @@ export const Renderer = (props: Props) => {
   const meshesRenderData = React.useMemo(() => prepareRenderData(modelData), [modelData]);
 
   // Textures preparing
-  const textures = React.useMemo(() => modelData.textures.map(texture => buildTexture(props.modelBuffer, texture)), [
-    modelData
-  ]);
+  const textures = React.useMemo(
+    () => modelData.textures.map(texture => buildTexture(props.modelBuffer, texture)),
+    [modelData]
+  );
 
   // Generation meshes
-  const meshes = React.useMemo(() => createModelMeshes(meshesRenderData, modelData, textures), [
-    meshesRenderData,
-    modelData,
-    textures
-  ]);
+  const meshes = React.useMemo(
+    () => createModelMeshes(meshesRenderData, modelData, textures),
+    [meshesRenderData, modelData, textures]
+  );
 
   // Creating model controller
-  const controller: ModelController = React.useMemo(() => createModelController(meshes, meshesRenderData, modelData), [
-    meshes,
-    meshesRenderData,
-    modelData
-  ]);
+  const controller: ModelController = React.useMemo(
+    () => createModelController(meshes, meshesRenderData, modelData),
+    [meshes, meshesRenderData, modelData]
+  );
 
   // Mesh container
   const container = React.useMemo(() => createContainer(meshes), [meshes]);

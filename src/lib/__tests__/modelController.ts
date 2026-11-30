@@ -13,7 +13,7 @@ const createModelData = (): ModelData =>
       fps: 30,
       numFrames
     }))
-  } as ModelData);
+  }) as ModelData;
 
 const createMeshRenderData = (): MeshRenderData => ({
   uvMap: new THREE.BufferAttribute(new Float32Array([0, 0, 0, 0, 0, 0]), 2),

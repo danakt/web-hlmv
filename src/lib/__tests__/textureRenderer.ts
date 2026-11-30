@@ -11,7 +11,11 @@ expect.extend({ toMatchImageSnapshot });
 // Mock of ImageData
 Object.defineProperty(global, 'ImageData', {
   value: class MockImageData {
-    constructor(public data: Uint8ClampedArray, public width: number, public height: number) {}
+    constructor(
+      public data: Uint8ClampedArray,
+      public width: number,
+      public height: number
+    ) {}
   }
 });
 
