@@ -35,3 +35,9 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+
+@media (max-width: 767px) {
+  .openButton {
+    height: 36px;
+  }
+}

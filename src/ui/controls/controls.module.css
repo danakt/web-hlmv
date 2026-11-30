@@ -232,3 +232,16 @@
   font: inherit;
   text-align: center;
 }
+
+@media (max-width: 767px) {
+  .iconButton {
+    width: 40px;
+    height: 40px;
+  }
+
+  .selectTrigger,
+  .colorTrigger,
+  .button {
+    height: 36px;
+  }
+}

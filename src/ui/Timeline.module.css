@@ -35,3 +35,22 @@
   flex: none;
   width: 72px;
 }
+
+@media (max-width: 767px) {
+  .timeline {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    padding: 6px 8px;
+  }
+
+  .scrubber {
+    order: 1;
+    flex-basis: 100%;
+    height: 36px;
+  }
+
+  .sequence {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}

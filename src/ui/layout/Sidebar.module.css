@@ -92,3 +92,52 @@
   overflow-y: auto;
   outline: none;
 }
+
+@media (max-width: 767px) {
+  .sidebar {
+    border-left: 0;
+    border-top: 1px solid #272727;
+  }
+
+  /* A collapsed panel keeps its tab row instead of becoming a rail */
+  .collapsed .bar,
+  .collapsed .list {
+    flex-direction: row;
+  }
+
+  .collapsed .bar {
+    border-bottom: 0;
+  }
+
+  .collapsed .trigger {
+    flex: 1;
+    border-right: 0;
+    border-bottom: 2px solid transparent;
+  }
+
+  .collapsed .trigger[data-state='active'] {
+    border-color: transparent;
+  }
+
+  .collapsed .label {
+    display: inline;
+  }
+
+  .list {
+    overflow-x: auto;
+  }
+
+  .trigger {
+    flex: 1 0 auto;
+    min-height: 44px;
+  }
+
+  .collapseButton {
+    width: 44px;
+    min-height: 44px;
+  }
+
+  .collapseButton svg {
+    transform: rotate(90deg);
+  }
+}

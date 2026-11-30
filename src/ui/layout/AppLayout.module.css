@@ -37,3 +37,25 @@
   grid-area: sidebar;
   min-height: 0;
 }
+
+/* Phones: the same parts stacked, the panel under the timeline */
+@media (max-width: 767px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'top'
+      'viewport'
+      'timeline'
+      'sidebar';
+  }
+
+  .sidebar {
+    height: 40vh;
+    height: 40dvh;
+  }
+
+  .collapsed .sidebar {
+    height: auto;
+  }
+}
