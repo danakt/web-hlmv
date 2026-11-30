@@ -1,18 +1,11 @@
 import * as React from 'react';
-import styled from 'styled-components';
-
-const Wrapper = styled.div`
-  position: absolute;
-  left: 15px;
-  top: 15px;
-  z-index: 4;
-`;
+import styles from './GithubButton.module.css';
 
 /**
  * Github button to get started :)
  */
 export const GithubButton = () => (
-  <Wrapper>
+  <div className={styles.wrapper}>
     <a
       className="github-button"
       href="https://github.com/danakt/web-hlmv"
@@ -21,5 +14,5 @@ export const GithubButton = () => (
     >
       Star
     </a>
-  </Wrapper>
+  </div>
 );

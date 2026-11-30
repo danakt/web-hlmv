@@ -1,0 +1,31 @@
+.wrapper {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+}
+
+.input {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+}
+
+.borderedBox {
+  position: absolute;
+  left: 25px;
+  top: 25px;
+  width: calc(100% - 50px);
+  height: calc(100% - 50px);
+  z-index: 1;
+}
+
+.description {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}

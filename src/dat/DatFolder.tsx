@@ -1,20 +1,6 @@
 import * as React from 'react';
-import styled from 'styled-components';
-
-const DatFolderTitle = styled.div`
-  user-select: none;
-  display: block;
-  cursor: pointer;
-  padding: 5px 5px 5px 16px;
-  line-height: 22px;
-  background: url(data:image/gif;base64,R0lGODlhBQAFAJEAAP////Pz8////////yH5BAEAAAIALAAAAAAFAAUAAAIIlI+hKgFxoCgAOw==)
-    #000 6px 48% no-repeat;
-
-  &.closed {
-    background: url(data:image/gif;base64,R0lGODlhBQAFAJEAAP////Pz8////////yH5BAEAAAIALAAAAAAFAAUAAAIIlGIWqMCbWAEAOw==)
-      #000 6px 48% no-repeat;
-  }
-`;
+import styles from './dat.module.css';
+import { cx } from './cx';
 
 type Props = {
   title: string;
@@ -27,9 +13,9 @@ export const DatFolder = (props: Props) => {
 
   return (
     <div>
-      <DatFolderTitle className={isHidden ? 'closed' : ''} onClick={() => setHidden(!isHidden)}>
+      <div className={cx(styles.folderTitle, isHidden && styles.closed)} onClick={() => setHidden(!isHidden)}>
         {props.title}
-      </DatFolderTitle>
+      </div>
 
       <div
         style={{

@@ -1,5 +1,6 @@
 const path = require('path');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
+const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 
 module.exports = {
   devtool: 'source-map',
@@ -12,6 +13,23 @@ module.exports = {
       {
         test: /\.mdl$/,
         type: 'asset/resource'
+      },
+      {
+        test: /\.css$/,
+        use: [
+          MiniCssExtractPlugin.loader,
+          {
+            loader: 'css-loader',
+            options: {
+              modules: {
+                auto: true,
+                namedExport: false,
+                exportLocalsConvention: 'as-is',
+                localIdentName: '[name]__[local]--[hash:base64:5]'
+              }
+            }
+          }
+        ]
       }
     ]
   },
@@ -24,6 +42,7 @@ module.exports = {
     clean: true
   },
   plugins: [
+    new MiniCssExtractPlugin({ filename: 'styles.[contenthash].css' }),
     new HtmlWebpackPlugin({
       template: path.resolve(__dirname, 'template.html')
     })

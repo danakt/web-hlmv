@@ -1,5 +1,5 @@
 import * as React from 'react';
-import styled from 'styled-components';
+import styles from './dat.module.css';
 import { DatItem } from './DatItem';
 import { DatLabelText } from './DatLabelText';
 
@@ -10,12 +10,8 @@ type Props = {
   onChange: (selectedIndex: number) => void;
 };
 
-const DatItemSelect = styled(DatItem)`
-  border-left-color: #f4d450;
-`;
-
 export const DatSelect = (props: Props) => (
-  <DatItemSelect>
+  <DatItem className={styles.selectItem}>
     <DatLabelText>{props.label}</DatLabelText>
 
     <select
@@ -30,5 +26,5 @@ export const DatSelect = (props: Props) => (
         </option>
       ))}
     </select>
-  </DatItemSelect>
+  </DatItem>
 );

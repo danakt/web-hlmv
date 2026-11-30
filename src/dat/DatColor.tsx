@@ -1,50 +1,8 @@
 import * as React from 'react';
-import styled from 'styled-components';
+import styles from './dat.module.css';
 import { DatItem } from './DatItem';
 import { DatLabelText } from './DatLabelText';
 import { HexColorInput, HexColorPicker } from 'react-colorful';
-
-const Color = styled.div`
-  width: 60%;
-  text-align: center;
-  font-weight: 700;
-  color: #fff;
-  text-shadow: rgba(0, 0, 0, 0.7) 0 1px 1px;
-  vertical-align: middle;
-  border: 3px solid #1a1a1a;
-  cursor: pointer;
-`;
-
-const Overlay = styled.div`
-  position: fixed;
-  z-index: 99;
-  left: 0;
-  top: 0;
-  right: 0;
-  bottom: 0;
-`;
-
-const Picker = styled.div`
-  z-index: 100;
-  position: absolute;
-  right: 10px;
-  top: 35px;
-  padding: 8px;
-  background: #1a1a1a;
-  box-shadow: rgba(0, 0, 0, 0.3) 0 2px 8px;
-`;
-
-const HexInput = styled(HexColorInput)`
-  box-sizing: border-box;
-  width: 100%;
-  margin-top: 8px;
-  padding: 4px;
-  border: 0;
-  background: #303030;
-  color: #fff;
-  font: inherit;
-  text-align: center;
-`;
 
 type Props = {
   label: React.ReactNode;
@@ -60,19 +18,19 @@ export const DatColor = (props: Props) => {
       <DatItem>
         <DatLabelText>{props.label}</DatLabelText>
 
-        <Color style={{ backgroundColor: props.value }} onClick={() => showPicker(true)}>
+        <div className={styles.color} style={{ backgroundColor: props.value }} onClick={() => showPicker(true)}>
           {props.value}
-        </Color>
+        </div>
       </DatItem>
 
       {isPickerShown && (
         <React.Fragment>
-          <Overlay onClick={() => showPicker(false)} />
+          <div className={styles.colorOverlay} onClick={() => showPicker(false)} />
 
-          <Picker>
+          <div className={styles.colorPicker}>
             <HexColorPicker color={props.value} onChange={props.onChange} />
-            <HexInput prefixed color={props.value} onChange={props.onChange} />
-          </Picker>
+            <HexColorInput className={styles.colorHexInput} prefixed color={props.value} onChange={props.onChange} />
+          </div>
         </React.Fragment>
       )}
     </div>
