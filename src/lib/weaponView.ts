@@ -17,7 +17,7 @@ export const placeWeaponCamera = (camera: THREE.PerspectiveCamera, container: TH
 };
 
 /**
- * Flips the model to the left hand
+ * Flips the model to the other hand. Models are made for the left hand
  */
 export const setContainerMirror = (container: THREE.Object3D, isMirrored: boolean) => {
   container.scale.y = isMirrored ? -1 : 1;

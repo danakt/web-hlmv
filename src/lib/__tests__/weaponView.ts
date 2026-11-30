@@ -101,7 +101,7 @@ describe('weapon camera', () => {
     expect(point.y).toBeCloseTo(0, 5);
   });
 
-  test('mirror moves a right-hand point to the left', () => {
+  test('mirror moves a point on the right to the left', () => {
     const { container, camera } = setup();
     setContainerMirror(container, true);
     const point = project(camera, container, [10, -5, -5]);
@@ -110,7 +110,7 @@ describe('weapon camera', () => {
     expect(point.y).toBeLessThan(0);
   });
 
-  test('turning the mirror off restores the right hand', () => {
+  test('turning the mirror off restores the original side', () => {
     const { container, camera } = setup();
     setContainerMirror(container, true);
     setContainerMirror(container, false);
