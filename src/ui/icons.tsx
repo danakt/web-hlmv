@@ -80,3 +80,10 @@ export const SequencesIcon = () => (
     <path d="M2.5 4h11M2.5 8h11M2.5 12h7" />
   </Icon>
 );
+
+export const WeaponIcon = () => (
+  <Icon>
+    <circle cx="8" cy="8" r="5" />
+    <path d="M8 1v4M8 11v4M1 8h4M11 8h4" />
+  </Icon>
+);

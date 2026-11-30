@@ -108,6 +108,9 @@ export const App = () => {
                               backgroundColor={backgroundColor}
                               onBackgroundColorUpdate={setBackgroundColor}
                               controls={controls}
+                              viewMode={viewMode}
+                              weaponSettings={weaponSettings}
+                              onWeaponSettingsChange={updateWeaponSettings}
                             />
                           </React.Suspense>
                         }
