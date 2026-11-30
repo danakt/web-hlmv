@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { ModelData } from '../modelDataParser';
 import { MeshRenderData } from '../modelRenderer';
-import { createMeshController } from '../modelController';
+import { createMeshController, getCurrentFrame } from '../modelController';
 
 // Equal frame counts: three's morph texture cache keys on count alone, so this is the case it fails to evict
 const sequenceFrames = [2, 2];
@@ -81,4 +81,15 @@ describe('test mesh controller', () => {
 
     expect(controller.getCurrentTime()).toBeCloseTo(expectedTime);
   });
+});
+
+test.each([10, 12, 15, 16, 24, 30])('should read back every frame set at %i fps', fps => {
+  for (let numFrames = 1; numFrames <= 151; numFrames++) {
+    const duration = numFrames / fps;
+
+    for (let frame = 0; frame < numFrames; frame++) {
+      // The time `setFrame` gives the animation for this frame
+      expect(getCurrentFrame((duration / numFrames) * frame, fps, numFrames)).toBe(frame);
+    }
+  }
 });
