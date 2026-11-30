@@ -132,11 +132,7 @@ export const createModelMeshes = (
 ): THREE.Mesh[][][] => {
   const textures: THREE.Texture[] = textureBuffers.map((textureBuffer, textureIndex) => {
     const texture = new THREE.Texture(
-      new ImageData(
-        textureBuffer,
-        modelData.textures[textureIndex].width,
-        modelData.textures[textureIndex].height
-      ),
+      new ImageData(textureBuffer, modelData.textures[textureIndex].width, modelData.textures[textureIndex].height),
       THREE.UVMapping,
       THREE.ClampToEdgeWrapping,
       THREE.ClampToEdgeWrapping,

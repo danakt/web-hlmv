@@ -9,11 +9,10 @@ import { Struct, StructResult, short, ubyte } from './dataTypes';
  * Creates multiple reader
  * @internal
  */
-const createMultipleParser = <S extends Struct>(struct: S) => (
-  dataView: DataView,
-  offsetIndex: number,
-  number: number
-): StructResult<S>[] => BinaryReader.readStructMultiple(dataView, struct, offsetIndex, number);
+const createMultipleParser =
+  <S extends Struct>(struct: S) =>
+  (dataView: DataView, offsetIndex: number, number: number): StructResult<S>[] =>
+    BinaryReader.readStructMultiple(dataView, struct, offsetIndex, number);
 
 /** Parses header of the MDL file */
 export const parseHeader = (dataView: DataView): structs.Header => BinaryReader.readStruct(dataView, structs.header);

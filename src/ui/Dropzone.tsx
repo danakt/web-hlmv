@@ -1,40 +1,6 @@
 import * as React from 'react';
-import styled from 'styled-components';
+import styles from './Dropzone.module.css';
 import { DropzoneInputProps } from 'react-dropzone';
-
-const Wrapper = styled.div<{ color: string; isDragActive: boolean }>`
-  position: relative;
-  width: 100vw;
-  height: 100vh;
-  background-color: ${props => props.color};
-  z-index: ${props => (props.isDragActive ? 5 : 'auto')};
-`;
-
-const Input = styled.input`
-  display: block;
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 2;
-`;
-
-const BorderedBox = styled.div`
-  position: absolute;
-  left: 25px;
-  top: 25px;
-  width: calc(100% - 50px);
-  height: calc(100% - 50px);
-  z-index: 1;
-`;
-
-const Description = styled.div`
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-`;
 
 type Props = {
   isDragActive: boolean;
@@ -59,12 +25,16 @@ export const Dropzone = (props: Props) => {
   }, [props.backgroundColor]);
 
   return (
-    <Wrapper color={transparentColor} isDragActive={props.isDragActive} onClick={props.onClick}>
-      {!props.isDragActive && <Input {...props.inputProps} />}
+    <div
+      className={styles.wrapper}
+      style={{ backgroundColor: transparentColor, zIndex: props.isDragActive ? 5 : 'auto' }}
+      onClick={props.onClick}
+    >
+      {!props.isDragActive && <input className={styles.input} {...props.inputProps} />}
 
-      <BorderedBox>
-        <Description>{props.children}</Description>
-      </BorderedBox>
-    </Wrapper>
+      <div className={styles.borderedBox}>
+        <div className={styles.description}>{props.children}</div>
+      </div>
+    </div>
   );
 };

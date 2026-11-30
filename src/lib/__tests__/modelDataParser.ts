@@ -1,7 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import FastDataView from 'fast-dataview';
-import { intersection } from 'ramda';
 import * as ModelParser from '../modelDataParser';
 
 // Loading model for testing
@@ -158,7 +157,7 @@ describe('parsing whole model', () => {
     ];
 
     const modelData: ModelParser.ModelData = ModelParser.parseModel(leetBuffer);
-    expect(intersection(Object.keys(modelData), expected)).toEqual(expected);
+    expect(Object.keys(modelData)).toEqual(expect.arrayContaining(expected));
   });
 
   test('should detect invalid version of model', () => {

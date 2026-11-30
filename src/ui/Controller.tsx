@@ -1,9 +1,9 @@
 import * as React from 'react';
-import styled from 'styled-components';
+import styles from './Controller.module.css';
 import { INITIAL_UI_BACKGROUND } from '../const/constants';
 import { ControllerContainer } from './ControllerContainer';
-import { ModelController } from '../lib/modelController';
-import { ModelData } from '../lib/modelDataParser';
+import type { ModelController } from '../lib/modelController';
+import type { ModelData } from '../lib/modelDataParser';
 import { DatWrapper } from '../dat/DatWrapper';
 import { DatFolder } from '../dat/DatFolder';
 import { DatButton } from '../dat/DatButton';
@@ -12,13 +12,6 @@ import { DatNumber } from '../dat/DatNumber';
 import { DatColor } from '../dat/DatColor';
 import { DatFile } from '../dat/DatFile';
 import { DatRange } from '../dat/DatRange';
-
-const StyledDatGui = styled(DatWrapper)`
-  position: absolute;
-  top: 15px;
-  right: 15px;
-  z-index: 3;
-`;
 
 type Props = {
   backgroundColor: string;
@@ -36,7 +29,7 @@ export const Controller = (props: Props) => {
   const { backgroundColor, modelController, modelData, isLoading } = props;
 
   return (
-    <StyledDatGui>
+    <DatWrapper className={styles.gui}>
       <DatFile
         label={props.modelData ? props.modelData.header.name : 'Select a file'}
         onChange={file => props.onModelLoad(file)}
@@ -109,6 +102,6 @@ export const Controller = (props: Props) => {
           )}
         </ControllerContainer>
       )}
-    </StyledDatGui>
+    </DatWrapper>
   );
 };

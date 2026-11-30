@@ -1,7 +1,6 @@
 import * as React from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { WindowSizeSensor } from 'libreact/lib/WindowSizeSensor';
 import { ModelData, parseModel } from '../lib/modelDataParser';
 import { buildTexture } from '../lib/textureBuilder';
 import { prepareRenderData, createModelMeshes, createContainer } from '../lib/modelRenderer';
@@ -11,27 +10,41 @@ import {
   createRenderer,
   createCamera,
   createLights,
-  createClock,
+  createTimer,
   createScene
 } from '../lib/screneRenderer';
 
-const useAnimationFrame = function<T extends (...args: any[]) => void>(callback: T) {
+const useAnimationFrame = (callback: () => void) => {
   const callbackRef = React.useRef(callback);
-  React.useEffect(() => (callbackRef.current = callback), [callback]);
-
-  const loop = () => {
-    (frameRef as any).current = requestAnimationFrame(loop);
-
-    callbackRef.current();
-  };
-
-  const frameRef = React.useRef<number>(null);
+  React.useEffect(() => {
+    callbackRef.current = callback;
+  }, [callback]);
 
   React.useLayoutEffect(() => {
-    (frameRef as any).current = requestAnimationFrame(loop);
+    let frame: number;
+    const loop = () => {
+      frame = requestAnimationFrame(loop);
+      callbackRef.current();
+    };
+    frame = requestAnimationFrame(loop);
 
-    return () => cancelAnimationFrame(frameRef.current!);
+    return () => cancelAnimationFrame(frame);
   }, []);
+};
+
+const getWindowSize = () => ({ width: window.innerWidth, height: window.innerHeight });
+
+const useWindowSize = () => {
+  const [size, setSize] = React.useState(getWindowSize);
+
+  React.useEffect(() => {
+    const onResize = () => setSize(getWindowSize());
+    window.addEventListener('resize', onResize);
+
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  return size;
 };
 
 type Props = {
@@ -41,14 +54,17 @@ type Props = {
 };
 
 export const Renderer = (props: Props) => {
+  const windowSize = useWindowSize();
+
   // Canvas reference
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
 
   // Camera
   const camera = React.useMemo(() => createCamera(), []);
-  // Clock
-  const clock = React.useMemo(() => createClock(), []);
-  // Clock
+  const timer = React.useMemo(() => createTimer(), []);
+  React.useEffect(() => () => timer.dispose(), [timer]);
+
+  // Scene
   const scene = React.useMemo(() => createScene(), []);
 
   // Three renderer
@@ -74,23 +90,22 @@ export const Renderer = (props: Props) => {
   const meshesRenderData = React.useMemo(() => prepareRenderData(modelData), [modelData]);
 
   // Textures preparing
-  const textures = React.useMemo(() => modelData.textures.map(texture => buildTexture(props.modelBuffer, texture)), [
-    modelData
-  ]);
+  const textures = React.useMemo(
+    () => modelData.textures.map(texture => buildTexture(props.modelBuffer, texture)),
+    [modelData]
+  );
 
   // Generation meshes
-  const meshes = React.useMemo(() => createModelMeshes(meshesRenderData, modelData, textures), [
-    meshesRenderData,
-    modelData,
-    textures
-  ]);
+  const meshes = React.useMemo(
+    () => createModelMeshes(meshesRenderData, modelData, textures),
+    [meshesRenderData, modelData, textures]
+  );
 
   // Creating model controller
-  const controller: ModelController = React.useMemo(() => createModelController(meshes, meshesRenderData, modelData), [
-    meshes,
-    meshesRenderData,
-    modelData
-  ]);
+  const controller: ModelController = React.useMemo(
+    () => createModelController(meshes, meshesRenderData, modelData),
+    [meshes, meshesRenderData, modelData]
+  );
 
   // Mesh container
   const container = React.useMemo(() => createContainer(meshes), [meshes]);
@@ -120,7 +135,8 @@ export const Renderer = (props: Props) => {
       orbitControls.update();
     }
 
-    const delta = clock.getDelta();
+    timer.update();
+    const delta = timer.getDelta();
     controller.update(delta);
 
     if (renderer) {
@@ -128,26 +144,22 @@ export const Renderer = (props: Props) => {
     }
   });
 
-  return (
-    <WindowSizeSensor
-      onChange={size => {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
+  React.useEffect(() => {
+    camera.aspect = windowSize.width / windowSize.height;
+    camera.updateProjectionMatrix();
 
-        if (renderer) {
-          renderer.setSize(size.width, size.height);
-        }
+    if (renderer) {
+      renderer.setSize(windowSize.width, windowSize.height);
+    }
+  }, [windowSize, camera, renderer]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      style={{
+        width: windowSize.width + 'px',
+        height: windowSize.height + 'px'
       }}
-    >
-      {(state: any) => (
-        <canvas
-          ref={canvasRef}
-          style={{
-            width: state.width + 'px',
-            height: state.height + 'px'
-          }}
-        />
-      )}
-    </WindowSizeSensor>
+    />
   );
 };

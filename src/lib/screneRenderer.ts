@@ -70,9 +70,14 @@ export const createCamera = (initDistance: number = 80) => {
 };
 
 /**
- * Creates a clock object
+ * Creates a timer that pauses while the page is hidden
  */
-export const createClock = () => new THREE.Clock();
+export const createTimer = () => {
+  const timer = new THREE.Timer();
+  timer.connect(document);
+
+  return timer;
+};
 
 /**
  * Creates a scene object
