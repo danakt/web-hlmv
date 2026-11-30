@@ -110,3 +110,24 @@ test('should keep a frame past the end on the last frame', () => {
 
   expect(controller.setFrame(5).frame).toBe(4);
 });
+
+test('should switch chrome normals together with the sequence', () => {
+  const normalBuffers = sequenceFrames.map(numFrames =>
+    Array.from({ length: numFrames }, () => new THREE.BufferAttribute(new Float32Array(9), 3))
+  );
+  const mesh = createMesh();
+  const controller = createMeshController(mesh, { ...createMeshRenderData(), normalBuffers }, createModelData());
+
+  controller.setAnimation(1);
+
+  expect(mesh.geometry.morphAttributes.normal).toBe(normalBuffers[1]);
+});
+
+test('should leave meshes without chrome without normal morphs', () => {
+  const mesh = createMesh();
+  const controller = createMeshController(mesh, createMeshRenderData(), createModelData());
+
+  controller.setAnimation(1);
+
+  expect(mesh.geometry.morphAttributes.normal).toBeUndefined();
+});

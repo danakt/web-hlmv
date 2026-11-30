@@ -51,7 +51,7 @@ export const WeaponTab = ({ settings, onChange }: Props) => (
     <section className={styles.section}>
       <h2 className={styles.heading}>Model</h2>
       <Checkbox
-        label="Mirror (left hand)"
+        label="Right hand"
         checked={settings.isMirrored}
         onChange={isMirrored => onChange({ isMirrored })}
       />

@@ -4,6 +4,7 @@ import { mat4 } from 'gl-matrix';
 import { ModelData } from './modelDataParser';
 import { readFacesData } from './geometryBuilder';
 import { calcRotations } from './geometryTransformer';
+import { NF_ADDITIVE, NF_CHROME } from '../const/constants';
 
 /**
  * Mesh buffers of each frame of each sequence of the model and mesh UV-maps
@@ -11,6 +12,8 @@ import { calcRotations } from './geometryTransformer';
 export type MeshRenderData = {
   geometryBuffers: THREE.BufferAttribute[][];
   uvMap: THREE.BufferAttribute;
+  /** Normals of each frame of each sequence, only for chrome meshes */
+  normalBuffers?: THREE.BufferAttribute[][];
 };
 
 /**
@@ -44,6 +47,37 @@ export const applyBoneTransforms = (
 };
 
 /**
+ * Rotates normals by their bones and returns them as unit vectors
+ */
+export const applyBoneRotations = (
+  normals: Float32Array,
+  normIndices: Int16Array,
+  normBoneBuffer: Uint8Array,
+  boneTransforms: mat4[]
+): Float32Array => {
+  const result = new Float32Array(normIndices.length * 3);
+
+  for (let i = 0; i < normIndices.length; i++) {
+    const n = normIndices[i];
+    const transform = boneTransforms[normBoneBuffer[n]];
+    const x = normals[n * 3 + 0];
+    const y = normals[n * 3 + 1];
+    const z = normals[n * 3 + 2];
+
+    const rx = transform[0] * x + transform[4] * y + transform[8] * z;
+    const ry = transform[1] * x + transform[5] * y + transform[9] * z;
+    const rz = transform[2] * x + transform[6] * y + transform[10] * z;
+    const length = Math.hypot(rx, ry, rz) || 1;
+
+    result[i * 3 + 0] = rx / length;
+    result[i * 3 + 1] = ry / length;
+    result[i * 3 + 2] = rz / length;
+  }
+
+  return result;
+};
+
+/**
  * Returns generated mesh buffers and UV-maps of each frame of each sequence of
  * the model
  * @param modelData Model data
@@ -61,34 +95,49 @@ export const prepareRenderData = (modelData: ModelData): MeshRenderData[][][] =>
         const textureIndex = modelData.skinRef[modelData.meshes[bodyPartIndex][subModelIndex][meshIndex].skinRef];
 
         // Unpack faces of the mesh
-        const { vertices, uv, indices } = readFacesData(
+        const { vertices, uv, indices, normIndices } = readFacesData(
           modelData.triangles[bodyPartIndex][subModelIndex][meshIndex],
           modelData.vertices[bodyPartIndex][subModelIndex],
           modelData.textures[textureIndex]
         );
+        const isChrome = (modelData.textures[textureIndex].flags & NF_CHROME) !== 0;
 
-        renderData[bodyPartIndex][subModelIndex].push({
-          // UV-map of the mesh
-          uvMap: new THREE.BufferAttribute(uv, 2),
+        // Buffers of each frame of each sequence
+        const geometryBuffers: THREE.BufferAttribute[][] = [];
+        const normalBuffers: THREE.BufferAttribute[][] = [];
 
-          // List of mesh buffer for each frame of each sequence
-          geometryBuffers: modelData.sequences.map((sequence, sequenceIndex) => {
-            const bufferAttributes = [];
+        modelData.sequences.forEach((sequence, sequenceIndex) => {
+          geometryBuffers[sequenceIndex] = [];
+          normalBuffers[sequenceIndex] = [];
 
-            for (let frame = 0; frame < sequence.numFrames; frame++) {
-              const boneTransforms = calcRotations(modelData, sequenceIndex, frame);
-              const transformedVertices = applyBoneTransforms(
-                vertices,
-                indices,
-                modelData.vertBoneBuffer[bodyPartIndex][subModelIndex],
+          for (let frame = 0; frame < sequence.numFrames; frame++) {
+            const boneTransforms = calcRotations(modelData, sequenceIndex, frame);
+            const transformedVertices = applyBoneTransforms(
+              vertices,
+              indices,
+              modelData.vertBoneBuffer[bodyPartIndex][subModelIndex],
+              boneTransforms
+            );
+
+            geometryBuffers[sequenceIndex].push(new THREE.BufferAttribute(transformedVertices, 3));
+
+            if (isChrome) {
+              const transformedNormals = applyBoneRotations(
+                modelData.normals[bodyPartIndex][subModelIndex],
+                normIndices,
+                modelData.normBoneBuffer[bodyPartIndex][subModelIndex],
                 boneTransforms
               );
 
-              bufferAttributes.push(new THREE.BufferAttribute(transformedVertices, 3));
+              normalBuffers[sequenceIndex].push(new THREE.BufferAttribute(transformedNormals, 3));
             }
+          }
+        });
 
-            return bufferAttributes;
-          })
+        renderData[bodyPartIndex][subModelIndex].push({
+          uvMap: new THREE.BufferAttribute(uv, 2),
+          geometryBuffers,
+          ...(isChrome && { normalBuffers })
         });
       }
     }
@@ -103,21 +152,36 @@ export const prepareRenderData = (modelData: ModelData): MeshRenderData[][][] =>
 export const createMesh = (
   geometryBuffer: THREE.BufferAttribute,
   uvMap: THREE.BufferAttribute,
-  texture: THREE.Texture
+  texture: THREE.Texture,
+  flags: number = 0,
+  normalBuffer?: THREE.BufferAttribute
 ) => {
-  // Mesh level
-  const material = new THREE.MeshBasicMaterial({
-    map: texture,
+  const isChrome = (flags & NF_CHROME) !== 0 && normalBuffer !== undefined;
+  const isAdditive = (flags & NF_ADDITIVE) !== 0;
+  const parameters = {
     side: THREE.DoubleSide,
     transparent: true,
-    alphaTest: 0.5
-    // color:        0xffffff
-  });
+    alphaTest: 0.5,
+    ...(isAdditive && { blending: THREE.AdditiveBlending, depthWrite: false, alphaTest: 0 })
+  };
+
+  // A matcap is looked up by the view-space normal, which is how the engine maps chrome
+  const material = isChrome
+    ? new THREE.MeshMatcapMaterial({ ...parameters, matcap: texture })
+    : new THREE.MeshBasicMaterial({ ...parameters, map: texture });
 
   // Prepare geometry
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', geometryBuffer);
   geometry.setAttribute('uv', uvMap);
+
+  if (isChrome) {
+    geometry.setAttribute('normal', normalBuffer);
+
+    // Compared with HLMV: the engine reads chrome textures upside down relative to three's matcap
+    texture.flipY = false;
+    texture.needsUpdate = true;
+  }
 
   // Prepare mesh
   return new THREE.Mesh(geometry, material);
@@ -154,12 +218,18 @@ export const createModelMeshes = (
     // Body part level
     bodyPart.map((subModel, subModelIndex) =>
       // Sub model level
-      subModel.map(({ geometryBuffers, uvMap }, meshIndex) => {
+      subModel.map(({ geometryBuffers, normalBuffers, uvMap }, meshIndex) => {
         const initialGeometryBuffer = geometryBuffers[0][0];
         const textureIndex = modelData.skinRef[modelData.meshes[bodyPartIndex][subModelIndex][meshIndex].skinRef];
         const texture = textures[textureIndex];
 
-        return createMesh(initialGeometryBuffer, uvMap, texture);
+        return createMesh(
+          initialGeometryBuffer,
+          uvMap,
+          texture,
+          modelData.textures[textureIndex].flags,
+          normalBuffers?.[0][0]
+        );
       })
     )
   );

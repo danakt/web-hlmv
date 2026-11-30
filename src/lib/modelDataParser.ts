@@ -84,6 +84,24 @@ export const parseVertBoneBuffer = (buffer: ArrayBuffer, subModels: structs.SubM
   );
 
 /**
+ * Parses submodels normals.
+ * Path: normals[bodyPartIndex][subModelIndex]
+ */
+export const parseNormals = (buffer: ArrayBuffer, subModels: structs.SubModel[][]): Float32Array[][] =>
+  subModels.map(bodyPart =>
+    bodyPart.map(subModel => new Float32Array(buffer, subModel.normIndex, subModel.numNorms * 3))
+  );
+
+/**
+ * Parses the bone of each normal.
+ * Path: normBoneBuffer[bodyPartIndex][subModelIndex]
+ */
+export const parseNormBoneBuffer = (buffer: ArrayBuffer, subModels: structs.SubModel[][]): Uint8Array[][] =>
+  subModels.map(bodyPart =>
+    bodyPart.map(subModel => new Uint8Array(buffer, subModel.normInfoIndex, subModel.numNorms))
+  );
+
+/**
  * Parses meshes triangles.
  * Path: meshes[bodyPartIndex][subModelIndex][meshIndex]
  */
@@ -183,6 +201,10 @@ export const parseModel = (modelBuffer: ArrayBuffer) => {
     vertices: parseVertices(dataView.buffer, subModels),
     /** Bones vertices buffer. Path: vertBoneBuffer[bodyPartIndex][subModelIndex] */
     vertBoneBuffer: parseVertBoneBuffer(dataView.buffer, subModels),
+    /** Submodels normals. Path: normals[bodyPartIndex][subModelIndex] */
+    normals: parseNormals(dataView.buffer, subModels),
+    /** Bones of the normals. Path: normBoneBuffer[bodyPartIndex][subModelIndex] */
+    normBoneBuffer: parseNormBoneBuffer(dataView.buffer, subModels),
     /** Mesh triangles. Path: meshes[bodyPartIndex][subModelIndex][meshIndex] */
     triangles: parseTriangles(dataView.buffer, meshes, header.length),
 
