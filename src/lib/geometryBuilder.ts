@@ -71,13 +71,12 @@ export const readFacesData = (trianglesBuffer: Int16Array, verticesBuffer: Float
 
     // For counting we will make steps for 4 array items:
     // 0 — index of the vertex origin in vertices buffer
-    // 1 — light (?)
+    // 1 — index of the vertex normal
     // 2 — first uv coordinate
     // 3 — second uv coordinate
     for (let j = 0; j < trianglesNum; j++, trisPos += 4) {
       const vertIndex: number = trianglesBuffer[trisPos];
       const vert: number = trianglesBuffer[trisPos] * 3;
-      // const light: number = trianglesBuffer[trisPos + 1] // ?
 
       // Vertex data
       const vertexData = [
@@ -91,7 +90,10 @@ export const readFacesData = (trianglesBuffer: Int16Array, verticesBuffer: Float
         1 - trianglesBuffer[trisPos + 3] / texture.height,
 
         // Vertex index for getting bone transforms in subsequent calculations
-        vertIndex
+        vertIndex,
+
+        // Normal index, used the same way
+        trianglesBuffer[trisPos + 1]
       ];
 
       // Unpacking triangle strip. Each next vertex, beginning with the third,
@@ -143,6 +145,7 @@ export const readFacesData = (trianglesBuffer: Int16Array, verticesBuffer: Float
   const vertices = new Float32Array(vertNumber * 3);
   const uv = new Float32Array(vertNumber * 2);
   const indices = new Int16Array(vertNumber);
+  const normIndices = new Int16Array(vertNumber);
 
   for (let i = 0; i < vertNumber; i++) {
     vertices[i * 3 + 0] = verticesData[i][0];
@@ -153,11 +156,13 @@ export const readFacesData = (trianglesBuffer: Int16Array, verticesBuffer: Float
     uv[i * 2 + 1] = verticesData[i][4];
 
     indices[i] = verticesData[i][5];
+    normIndices[i] = verticesData[i][6];
   }
 
   return {
     vertices,
     uv,
-    indices
+    indices,
+    normIndices
   };
 };

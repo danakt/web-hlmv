@@ -4,6 +4,15 @@ export const VERSION = 10;
 /** Maximum number of bone controllers per bone */
 export const MAX_PER_BONE_CONTROLLERS = 6;
 
+/** Texture flag: lit without smoothing */
+export const NF_FLATSHADE = 0x0001;
+
+/** Texture flag: mapped by normals relative to the view */
+export const NF_CHROME = 0x0002;
+
+/** Texture flag: added to what is behind it */
+export const NF_ADDITIVE = 0x0020;
+
 /** Flag of texture masking */
 export const NF_MASKED = 0x0040;
 
