@@ -1,4 +1,4 @@
-# Web Half-Life Model Viewer [![Build Status](https://travis-ci.org/danakt/web-hlmv.svg?branch=master)](https://travis-ci.org/danakt/web-hlmv)
+# Web Half-Life Model Viewer [![Deploy](https://github.com/danakt/web-hlmv/actions/workflows/deploy.yml/badge.svg)](https://github.com/danakt/web-hlmv/actions/workflows/deploy.yml)
 
 This repo contains the source code powering [danakt.com/web-hlmv](https://danakt.com/web-hlmv). The tool was made as a simple multiplatform alternative to [Half-Life Model Viewer](https://github.com/ValveSoftware/halflife/tree/master/utils/mdlviewer).
 
