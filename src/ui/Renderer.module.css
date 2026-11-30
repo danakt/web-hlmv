@@ -1,0 +1,33 @@
+.wrapper {
+  position: absolute;
+  inset: 0;
+}
+
+.canvas {
+  display: block;
+  touch-action: none;
+}
+
+.resetButton {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  cursor: pointer;
+}
+
+.resetButton:hover {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.resetButton:focus-visible {
+  outline: 2px solid #2fa1d6;
+}

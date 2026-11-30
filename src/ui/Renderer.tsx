@@ -1,6 +1,8 @@
 import * as React from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import styles from './Renderer.module.css';
+import { ResetViewIcon } from './icons';
 import { ModelData, parseModel } from '../lib/modelDataParser';
 import { buildTexture } from '../lib/textureBuilder';
 import { prepareRenderData, createModelMeshes, createContainer } from '../lib/modelRenderer';
@@ -32,17 +34,24 @@ const useAnimationFrame = (callback: () => void) => {
   }, []);
 };
 
-const getWindowSize = () => ({ width: window.innerWidth, height: window.innerHeight });
+const useElementSize = (ref: React.RefObject<HTMLElement | null>) => {
+  const [size, setSize] = React.useState({ width: 0, height: 0 });
 
-const useWindowSize = () => {
-  const [size, setSize] = React.useState(getWindowSize);
+  React.useLayoutEffect(() => {
+    const element = ref.current;
 
-  React.useEffect(() => {
-    const onResize = () => setSize(getWindowSize());
-    window.addEventListener('resize', onResize);
+    if (!element) {
+      return;
+    }
 
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      setSize({ width: Math.round(width), height: Math.round(height) });
+    });
+    observer.observe(element);
+
+    return () => observer.disconnect();
+  }, [ref]);
 
   return size;
 };
@@ -54,7 +63,8 @@ type Props = {
 };
 
 export const Renderer = (props: Props) => {
-  const windowSize = useWindowSize();
+  const wrapperRef = React.useRef<HTMLDivElement>(null);
+  const viewportSize = useElementSize(wrapperRef);
 
   // Canvas reference
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
@@ -144,22 +154,26 @@ export const Renderer = (props: Props) => {
     }
   });
 
-  React.useEffect(() => {
-    camera.aspect = windowSize.width / windowSize.height;
+  React.useLayoutEffect(() => {
+    if (!viewportSize.width || !viewportSize.height) {
+      return;
+    }
+
+    camera.aspect = viewportSize.width / viewportSize.height;
     camera.updateProjectionMatrix();
 
     if (renderer) {
-      renderer.setSize(windowSize.width, windowSize.height);
+      renderer.setSize(viewportSize.width, viewportSize.height);
     }
-  }, [windowSize, camera, renderer]);
+  }, [viewportSize, camera, renderer]);
 
   return (
-    <canvas
-      ref={canvasRef}
-      style={{
-        width: windowSize.width + 'px',
-        height: windowSize.height + 'px'
-      }}
-    />
+    <div ref={wrapperRef} className={styles.wrapper}>
+      <canvas ref={canvasRef} className={styles.canvas} />
+
+      <button type="button" className={styles.resetButton} title="Center view" onClick={() => orbitControls?.reset()}>
+        <ResetViewIcon />
+      </button>
+    </div>
   );
 };

@@ -1,0 +1,39 @@
+.layout {
+  --sidebar-width: 320px;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--sidebar-width);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'top sidebar'
+    'viewport sidebar'
+    'timeline sidebar';
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.collapsed {
+  --sidebar-width: 48px;
+}
+
+.topBar {
+  grid-area: top;
+}
+
+.viewport {
+  grid-area: viewport;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.timeline {
+  grid-area: timeline;
+}
+
+.sidebar {
+  grid-area: sidebar;
+  min-height: 0;
+}

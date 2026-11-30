@@ -1,6 +1,7 @@
 import * as React from 'react';
 import styles from './Dropzone.module.css';
 import { DropzoneInputProps } from 'react-dropzone';
+import { cx } from './cx';
 
 type Props = {
   isDragActive: boolean;
@@ -26,8 +27,8 @@ export const Dropzone = (props: Props) => {
 
   return (
     <div
-      className={styles.wrapper}
-      style={{ backgroundColor: transparentColor, zIndex: props.isDragActive ? 5 : 'auto' }}
+      className={cx(styles.wrapper, props.isDragActive && styles.dragActive)}
+      style={{ backgroundColor: transparentColor }}
       onClick={props.onClick}
     >
       {!props.isDragActive && <input className={styles.input} {...props.inputProps} />}

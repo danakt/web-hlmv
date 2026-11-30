@@ -1,0 +1,94 @@
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #1a1a1a;
+  color: #eee;
+  border-left: 1px solid #272727;
+}
+
+.bar {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid #272727;
+}
+
+.collapsed .bar {
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  border-bottom: 0;
+}
+
+.list {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.collapsed .list {
+  flex-direction: column;
+}
+
+.trigger,
+.collapseButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: #9a9a9a;
+  font: inherit;
+  cursor: pointer;
+}
+
+.trigger {
+  flex: 1;
+  border-bottom: 2px solid transparent;
+}
+
+.collapsed .trigger {
+  flex: none;
+  border-bottom: 0;
+  border-right: 2px solid transparent;
+}
+
+.trigger:hover,
+.collapseButton:hover {
+  color: #fff;
+  background: #222;
+}
+
+.trigger[data-state='active'] {
+  color: #fff;
+  border-color: #2fa1d6;
+}
+
+.trigger:focus-visible,
+.collapseButton:focus-visible {
+  outline: 2px solid #2fa1d6;
+  outline-offset: -2px;
+}
+
+.collapsed .label {
+  display: none;
+}
+
+.collapseButton {
+  flex: none;
+  width: 40px;
+}
+
+.collapsed .collapseButton {
+  width: auto;
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  outline: none;
+}

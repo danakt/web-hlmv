@@ -1,5 +1,4 @@
 import * as React from 'react';
-import styles from './Controller.module.css';
 import { INITIAL_UI_BACKGROUND } from '../const/constants';
 import { ControllerContainer } from './ControllerContainer';
 import type { ModelController } from '../lib/modelController';
@@ -29,7 +28,7 @@ export const Controller = (props: Props) => {
   const { backgroundColor, modelController, modelData, isLoading } = props;
 
   return (
-    <DatWrapper className={styles.gui}>
+    <DatWrapper>
       <DatFile
         label={props.modelData ? props.modelData.header.name : 'Select a file'}
         onChange={file => props.onModelLoad(file)}

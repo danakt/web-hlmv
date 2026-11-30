@@ -52,9 +52,6 @@ export const createRenderer = (canvas: HTMLCanvasElement): THREE.WebGLRenderer =
   // Pixel ration setting
   renderer.setPixelRatio(window.devicePixelRatio);
 
-  // Size setting
-  renderer.setSize(window.innerWidth, window.innerHeight);
-
   return renderer;
 };
 
@@ -63,7 +60,7 @@ export const createRenderer = (canvas: HTMLCanvasElement): THREE.WebGLRenderer =
  * @param initDistance Initial distance from center
  */
 export const createCamera = (initDistance: number = 80) => {
-  const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 1000);
+  const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 1000);
   camera.position.z = initDistance;
 
   return camera;

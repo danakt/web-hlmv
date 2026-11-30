@@ -4,16 +4,21 @@ import DropzoneContainer from 'react-dropzone';
 import type { ModelController } from '../lib/modelController';
 import type { ModelData } from '../lib/modelDataParser';
 import { LoadingScreen } from './LoadingScreen';
-import { Controller } from './Controller';
 import { GlobalStyles } from './GlobalStyles';
 import { Dropzone } from './Dropzone';
 import { BackgroundContainer } from './BackgroundContainer';
 import { FileContainer } from './FileContainer';
-import { GithubButton } from './GithubButton';
 import { StartScreen } from './StartScreen';
+import { AppLayout } from './layout/AppLayout';
+import { TopBar } from './TopBar';
+import styles from './App.module.css';
+import { usePersistentState } from './usePersistentState';
 
 // Loaded on demand so the start screen does not wait for three.js
 const Renderer = React.lazy(() => import('./Renderer.js').then(module => ({ default: module.Renderer })));
+const ViewerSidebar = React.lazy(() =>
+  import('./ViewerSidebar.js').then(module => ({ default: module.ViewerSidebar }))
+);
 
 /** Is need to show demo */
 export const App = () => {
@@ -21,60 +26,67 @@ export const App = () => {
   const [modelData, setModelData] = React.useState<ModelData | undefined>(undefined);
   const [isDemoShowed] = React.useState(location.search.indexOf('?demo') === 0);
   const [demoFileUrl] = React.useState(leetModel);
+  const [isSidebarCollapsed, setSidebarCollapsed] = usePersistentState<boolean>('__hlmv_sidebar_collapsed', false);
 
   return (
     <FileContainer defaultFileUrl={isDemoShowed ? demoFileUrl : null}>
       {({ buffer, isLoading }, { setFile, setFileUrl }) => (
-        <DropzoneContainer onDrop={files => setFile(files[0])}>
-          {({ getRootProps, getInputProps, isDragActive }) => (
-            <div {...getRootProps()} onClick={undefined}>
+        <DropzoneContainer noClick onDrop={files => setFile(files[0])}>
+          {({ getRootProps, getInputProps, isDragActive, open }) => (
+            <div {...getRootProps()}>
               <BackgroundContainer>
                 {({ backgroundColor }, { setBackgroundColor }) => (
                   <React.Fragment>
                     <GlobalStyles backgroundColor={backgroundColor} color="#fff" />
 
-                    <GithubButton />
+                    <AppLayout
+                      isSidebarCollapsed={isSidebarCollapsed}
+                      topBar={<TopBar modelName={buffer ? modelData?.header.name : undefined} onOpenFile={open} />}
+                      viewport={
+                        <React.Fragment>
+                          {(isDragActive || (!buffer && !isLoading)) && (
+                            <Dropzone
+                              backgroundColor={backgroundColor}
+                              onFileLoad={file => setFile(file)}
+                              isDragActive={isDragActive}
+                              inputProps={getInputProps()}
+                            >
+                              {isDragActive ? (
+                                'Drop model here...'
+                              ) : (
+                                <StartScreen demoFileUrl={demoFileUrl} selectFile={open} setFileUrl={setFileUrl} />
+                              )}
+                            </Dropzone>
+                          )}
 
-                    <Controller
-                      isLoading={isLoading}
-                      backgroundColor={backgroundColor}
-                      modelController={modelController}
-                      modelData={modelData}
-                      onBackgroundColorUpdate={setBackgroundColor}
-                      onModelLoad={file => setFile(file)}
-                    />
+                          {isLoading && <LoadingScreen>Loading...</LoadingScreen>}
 
-                    {(isDragActive || (!buffer && !isLoading)) && (
-                      <Dropzone
-                        // onClick={getRootProps().onClick}
-                        backgroundColor={backgroundColor}
-                        onFileLoad={file => setFile(file)}
-                        isDragActive={isDragActive}
-                        inputProps={getInputProps()}
-                      >
-                        {isDragActive ? (
-                          'Drop model here...'
-                        ) : (
-                          <StartScreen
-                            demoFileUrl={demoFileUrl}
-                            selectFile={getRootProps().onClick}
-                            setFileUrl={setFileUrl}
+                          {buffer && !isLoading && (
+                            <React.Suspense fallback={<LoadingScreen>Loading...</LoadingScreen>}>
+                              <Renderer
+                                modelBuffer={buffer}
+                                setModelController={setModelController}
+                                setModelData={setModelData}
+                              />
+                            </React.Suspense>
+                          )}
+                        </React.Fragment>
+                      }
+                      sidebar={
+                        <React.Suspense fallback={<div className={styles.sidebarPlaceholder} />}>
+                          <ViewerSidebar
+                            isCollapsed={isSidebarCollapsed}
+                            onCollapsedChange={setSidebarCollapsed}
+                            backgroundColor={backgroundColor}
+                            onBackgroundColorUpdate={setBackgroundColor}
+                            modelController={modelController}
+                            modelData={modelData}
+                            isLoading={isLoading}
+                            onModelLoad={file => setFile(file)}
                           />
-                        )}
-                      </Dropzone>
-                    )}
-
-                    {isLoading && <LoadingScreen>Loading...</LoadingScreen>}
-
-                    {buffer && !isLoading && (
-                      <React.Suspense fallback={<LoadingScreen>Loading...</LoadingScreen>}>
-                        <Renderer
-                          modelBuffer={buffer}
-                          setModelController={setModelController}
-                          setModelData={setModelData}
-                        />
-                      </React.Suspense>
-                    )}
+                        </React.Suspense>
+                      }
+                    />
                   </React.Fragment>
                 )}
               </BackgroundContainer>

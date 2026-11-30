@@ -1,7 +1,6 @@
 .wrapper {
-  position: relative;
-  width: 100vw;
-  height: 100vh;
+  position: absolute;
+  inset: 0;
 }
 
 .input {
@@ -28,4 +27,14 @@
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: 100%;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* While dragging, the drop target covers the whole window */
+.dragActive {
+  position: fixed;
+  z-index: 10;
 }
