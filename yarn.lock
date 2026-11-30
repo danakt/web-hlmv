@@ -3450,11 +3450,6 @@ ms@^2.1.3:
   resolved "https://registry.yarnpkg.com/ms/-/ms-2.1.3.tgz#574c8138ce1d2b5861f0b44579dbadd60c6615b2"
   integrity sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==
 
-multi-array-view@^0.1.7:
-  version "0.1.7"
-  resolved "https://registry.yarnpkg.com/multi-array-view/-/multi-array-view-0.1.7.tgz#fe8f44fe552fc69801132d75b1b162a0242ca068"
-  integrity sha512-5VHm8H0Z73ZbXXtcaX5vlrPeLM7p4LLqzQeZ2T+fo1Exzzz+Wes7elec+7QFyAGwUdxdJ/Af/5BPXmVWtQ5IQg==
-
 multicast-dns@^7.2.5:
   version "7.2.5"
   resolved "https://registry.yarnpkg.com/multicast-dns/-/multicast-dns-7.2.5.tgz#77eb46057f4d7adbd16d9290fa7299f6fa64cced"

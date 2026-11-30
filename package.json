@@ -58,7 +58,6 @@
     "fast-dataview": "^0.3.3",
     "github-buttons": "^2.33.1",
     "gl-matrix": "^3.4.4",
-    "multi-array-view": "^0.1.7",
     "react": "^19.3.1",
     "react-colorful": "^5.8.2",
     "react-dom": "^19.3.1",

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type * as structs from '../const/structs';
 import { mat4 } from 'gl-matrix';
 import { ModelData } from './modelDataParser';
 import { readFacesData } from './geometryBuilder';
@@ -188,9 +189,12 @@ export const createContainer = (meshes: THREE.Mesh[][][]) => {
   container.rotation.x = THREE.MathUtils.degToRad(-90);
   container.rotation.z = THREE.MathUtils.degToRad(-90);
 
-  // Sets to display model on the center of camera
-  const boundingBox = new THREE.Box3().setFromObject(container);
-  container.position.y = (boundingBox.min.y - boundingBox.max.y) / 2;
-
   return container;
+};
+
+/**
+ * Vertically centers the model on the bounds of a sequence. The model's Z axis points up and maps to the scene's Y
+ */
+export const centerContainer = (container: THREE.Object3D, sequence: structs.SequenceDesc) => {
+  container.position.y = -(sequence.bbmin[2] + sequence.bbmax[2]) / 2;
 };
