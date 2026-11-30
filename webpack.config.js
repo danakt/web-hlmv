@@ -8,7 +8,12 @@ module.exports = {
   module: {
     rules: [
       // all files with a `.ts` or `.tsx` extension will be handled by `ts-loader`
-      { test: /\.tsx?$/, loader: 'ts-loader' },
+      {
+        test: /\.tsx?$/,
+        loader: 'ts-loader',
+        // tsconfig emits CommonJS for Jest; webpack gets ES modules so packages resolve to their ESM builds
+        options: { compilerOptions: { module: 'esnext', moduleResolution: 'bundler' } }
+      },
       // Model loading
       {
         test: /\.mdl$/,

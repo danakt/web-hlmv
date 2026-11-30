@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import * as R from 'ramda';
 import { ModelData } from './modelDataParser';
 import { MeshRenderData } from './modelRenderer';
 
@@ -195,20 +194,11 @@ export const createModelController = (
     bodyPart.forEach(subModel => subModel.forEach(controller => controller.setAnimation(activeSequenceIndex)))
   );
 
-  const getAnimationTime = (): number =>
-    // @ts-ignore
-    R.converge(R.divide, [R.sum, R.length])(
-      meshControllers.reduce(
-        (acc, bodyPart) =>
-          acc.concat(
-            bodyPart.reduce(
-              (acc, subModel) => acc.concat(subModel.map(controller => controller.getCurrentTime())),
-              [] as number[]
-            )
-          ),
-        [] as number[]
-      )
-    );
+  const getAnimationTime = (): number => {
+    const times = meshControllers.flat(2).map(controller => controller.getCurrentTime());
+
+    return times.reduce((sum, time) => sum + time, 0) / times.length;
+  };
 
   const areSubModelsPaused = () =>
     meshControllers.reduce(
@@ -311,7 +301,7 @@ export const createModelController = (
      */
     setFrame: (frame: number) => {
       const { numFrames, fps } = modelData.sequences[activeSequenceIndex];
-      const safeFrame = R.clamp(0, numFrames, frame);
+      const safeFrame = Math.min(Math.max(frame, 0), numFrames);
       const duration = numFrames / fps;
       const specifiedTime = (duration / numFrames) * safeFrame;
 
