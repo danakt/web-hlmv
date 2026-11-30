@@ -17,7 +17,12 @@
       "js"
     ],
     "transform": {
-      "^.+\\.(ts|tsx)$": ["ts-jest", { "tsconfig": "tsconfig.json" }]
+      "^.+\\.(ts|tsx)$": [
+        "ts-jest",
+        {
+          "tsconfig": "tsconfig.json"
+        }
+      ]
     },
     "testMatch": [
       "**/__tests__/**/*.ts?(x)",
@@ -30,38 +35,42 @@
   },
   "devDependencies": {
     "@types/jest": "^30.0.0",
-    "@types/jest-image-snapshot": "^4.3.1",
-    "@types/node": "^17.0.13",
-    "@types/ramda": "^0.27.64",
-    "@types/react": "^17.0.38",
-    "@types/react-color": "^3.0.6",
-    "@types/react-dom": "^17.0.11",
-    "@types/styled-components": "^5.1.21",
+    "@types/jest-image-snapshot": "^4.3.2",
+    "@types/node": "^17.0.45",
+    "@types/ramda": "^0.27.66",
+    "@types/react": "^17.0.94",
+    "@types/react-color": "^3.0.13",
+    "@types/react-dom": "^17.0.26",
+    "@types/styled-components": "^5.1.36",
     "@types/three": "^0.185.4",
-    "fast-png": "^6.1.0",
-    "html-webpack-plugin": "^5.5.0",
-    "jest": "^30.4.2",
+    "fast-png": "^6.4.0",
+    "html-webpack-plugin": "^5.6.8",
+    "jest": "^30.5.2",
     "jest-image-snapshot": "^4.5.1",
-    "prettier": "^2.5.1",
-    "ts-jest": "^29.4.12",
-    "ts-loader": "^9.2.6",
+    "prettier": "^2.8.8",
+    "ts-jest": "^29.4.15",
+    "ts-loader": "^9.6.2",
     "typescript": "^5.9.3",
-    "webpack": "^5.104.1",
+    "webpack": "^5.113.0",
     "webpack-cli": "^5.1.4",
-    "webpack-dev-server": "^5.2.6"
+    "webpack-dev-server": "^5.2.7"
+  },
+  "resolutions": {
+    "@types/react": "^17.0.94",
+    "@types/pixelmatch": "5.2.4"
   },
   "dependencies": {
     "fast-dataview": "^0.3.3",
-    "gl-matrix": "^3.4.3",
+    "gl-matrix": "^3.4.4",
     "libreact": "^2.13.3",
     "multi-array-view": "^0.1.7",
     "ramda": "^0.28.0",
     "react": "^17.0.2",
     "react-color": "^2.19.3",
     "react-dom": "^17.0.2",
-    "react-dropzone": "^11.5.1",
-    "react-hot-loader": "^4.13.0",
-    "styled-components": "^5.3.3",
+    "react-dropzone": "^11.7.1",
+    "react-hot-loader": "^4.13.1",
+    "styled-components": "^5.3.11",
     "three": "^0.185.1"
   }
 }
