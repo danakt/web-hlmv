@@ -4,7 +4,7 @@ import { mat4 } from 'gl-matrix';
 import { ModelData } from './modelDataParser';
 import { readFacesData } from './geometryBuilder';
 import { calcRotations } from './geometryTransformer';
-import { NF_CHROME } from '../const/constants';
+import { NF_ADDITIVE, NF_CHROME } from '../const/constants';
 
 /**
  * Mesh buffers of each frame of each sequence of the model and mesh UV-maps
@@ -152,21 +152,36 @@ export const prepareRenderData = (modelData: ModelData): MeshRenderData[][][] =>
 export const createMesh = (
   geometryBuffer: THREE.BufferAttribute,
   uvMap: THREE.BufferAttribute,
-  texture: THREE.Texture
+  texture: THREE.Texture,
+  flags: number = 0,
+  normalBuffer?: THREE.BufferAttribute
 ) => {
-  // Mesh level
-  const material = new THREE.MeshBasicMaterial({
-    map: texture,
+  const isChrome = (flags & NF_CHROME) !== 0 && normalBuffer !== undefined;
+  const isAdditive = (flags & NF_ADDITIVE) !== 0;
+  const parameters = {
     side: THREE.DoubleSide,
     transparent: true,
-    alphaTest: 0.5
-    // color:        0xffffff
-  });
+    alphaTest: 0.5,
+    ...(isAdditive && { blending: THREE.AdditiveBlending, depthWrite: false, alphaTest: 0 })
+  };
+
+  // A matcap is looked up by the view-space normal, which is how the engine maps chrome
+  const material = isChrome
+    ? new THREE.MeshMatcapMaterial({ ...parameters, matcap: texture })
+    : new THREE.MeshBasicMaterial({ ...parameters, map: texture });
 
   // Prepare geometry
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', geometryBuffer);
   geometry.setAttribute('uv', uvMap);
+
+  if (isChrome) {
+    geometry.setAttribute('normal', normalBuffer);
+
+    // Compared with HLMV: the engine reads chrome textures upside down relative to three's matcap
+    texture.flipY = false;
+    texture.needsUpdate = true;
+  }
 
   // Prepare mesh
   return new THREE.Mesh(geometry, material);
@@ -203,12 +218,18 @@ export const createModelMeshes = (
     // Body part level
     bodyPart.map((subModel, subModelIndex) =>
       // Sub model level
-      subModel.map(({ geometryBuffers, uvMap }, meshIndex) => {
+      subModel.map(({ geometryBuffers, normalBuffers, uvMap }, meshIndex) => {
         const initialGeometryBuffer = geometryBuffers[0][0];
         const textureIndex = modelData.skinRef[modelData.meshes[bodyPartIndex][subModelIndex][meshIndex].skinRef];
         const texture = textures[textureIndex];
 
-        return createMesh(initialGeometryBuffer, uvMap, texture);
+        return createMesh(
+          initialGeometryBuffer,
+          uvMap,
+          texture,
+          modelData.textures[textureIndex].flags,
+          normalBuffers?.[0][0]
+        );
       })
     )
   );

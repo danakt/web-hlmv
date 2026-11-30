@@ -111,6 +111,10 @@ export const createMeshController = (
 
         geometry.morphAttributes.position = meshRenderData.geometryBuffers[sequenceIndex];
 
+        if (meshRenderData.normalBuffers) {
+          geometry.morphAttributes.normal = meshRenderData.normalBuffers[sequenceIndex];
+        }
+
         // three caches the morph texture by frame count, so a same-length sequence would keep the previous vertices
         geometry.dispose();
       }

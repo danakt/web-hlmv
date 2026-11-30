@@ -3,6 +3,7 @@ import * as path from 'path';
 import * as THREE from 'three';
 import { mat4 } from 'gl-matrix';
 import { parseModel } from '../modelDataParser';
+import { NF_ADDITIVE, NF_CHROME } from '../../const/constants';
 import {
   applyBoneRotations,
   createContainer,
@@ -126,5 +127,45 @@ describe('chrome normals', () => {
     const renderData = prepareRenderData(load('v_knife.mdl'));
 
     expect(renderData.flat(2).some(mesh => mesh.normalBuffers)).toBe(false);
+  });
+});
+
+describe('materials by texture flags', () => {
+  const position = () => new THREE.BufferAttribute(new Float32Array(9), 3);
+  const uv = () => new THREE.BufferAttribute(new Float32Array(6), 2);
+
+  test('a plain texture uses a basic material', () => {
+    const mesh = createMesh(position(), uv(), new THREE.Texture());
+
+    expect(mesh.material).toBeInstanceOf(THREE.MeshBasicMaterial);
+    expect((mesh.material as THREE.Material).blending).toBe(THREE.NormalBlending);
+  });
+
+  test('chrome maps the texture by normals', () => {
+    const texture = new THREE.Texture();
+    const normal = position();
+    const mesh = createMesh(position(), uv(), texture, NF_CHROME, normal);
+    const material = mesh.material as THREE.MeshMatcapMaterial;
+
+    expect(material).toBeInstanceOf(THREE.MeshMatcapMaterial);
+    expect(material.matcap).toBe(texture);
+    // Compared with HLMV: the engine reads chrome textures upside down relative to three's matcap
+    expect(texture.flipY).toBe(false);
+    expect(mesh.geometry.getAttribute('normal')).toBe(normal);
+  });
+
+  test('additive adds to what is behind', () => {
+    const material = createMesh(position(), uv(), new THREE.Texture(), NF_ADDITIVE).material as THREE.Material;
+
+    expect(material.blending).toBe(THREE.AdditiveBlending);
+    expect(material.depthWrite).toBe(false);
+  });
+
+  test('chrome and additive combine', () => {
+    const material = createMesh(position(), uv(), new THREE.Texture(), NF_CHROME | NF_ADDITIVE, position())
+      .material as THREE.Material;
+
+    expect(material).toBeInstanceOf(THREE.MeshMatcapMaterial);
+    expect(material.blending).toBe(THREE.AdditiveBlending);
   });
 });
