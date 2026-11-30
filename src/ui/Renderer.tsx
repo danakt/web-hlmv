@@ -1,7 +1,6 @@
 import * as React from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { WindowSizeSensor } from 'libreact/lib/WindowSizeSensor';
 import { ModelData, parseModel } from '../lib/modelDataParser';
 import { buildTexture } from '../lib/textureBuilder';
 import { prepareRenderData, createModelMeshes, createContainer } from '../lib/modelRenderer';
@@ -15,23 +14,37 @@ import {
   createScene
 } from '../lib/screneRenderer';
 
-const useAnimationFrame = function<T extends (...args: any[]) => void>(callback: T) {
+const useAnimationFrame = (callback: () => void) => {
   const callbackRef = React.useRef(callback);
-  React.useEffect(() => (callbackRef.current = callback), [callback]);
-
-  const loop = () => {
-    (frameRef as any).current = requestAnimationFrame(loop);
-
-    callbackRef.current();
-  };
-
-  const frameRef = React.useRef<number>(null);
+  React.useEffect(() => {
+    callbackRef.current = callback;
+  }, [callback]);
 
   React.useLayoutEffect(() => {
-    (frameRef as any).current = requestAnimationFrame(loop);
+    let frame: number;
+    const loop = () => {
+      frame = requestAnimationFrame(loop);
+      callbackRef.current();
+    };
+    frame = requestAnimationFrame(loop);
 
-    return () => cancelAnimationFrame(frameRef.current!);
+    return () => cancelAnimationFrame(frame);
   }, []);
+};
+
+const getWindowSize = () => ({ width: window.innerWidth, height: window.innerHeight });
+
+const useWindowSize = () => {
+  const [size, setSize] = React.useState(getWindowSize);
+
+  React.useEffect(() => {
+    const onResize = () => setSize(getWindowSize());
+    window.addEventListener('resize', onResize);
+
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  return size;
 };
 
 type Props = {
@@ -41,6 +54,8 @@ type Props = {
 };
 
 export const Renderer = (props: Props) => {
+  const windowSize = useWindowSize();
+
   // Canvas reference
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
 
@@ -128,26 +143,22 @@ export const Renderer = (props: Props) => {
     }
   });
 
-  return (
-    <WindowSizeSensor
-      onChange={size => {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
+  React.useEffect(() => {
+    camera.aspect = windowSize.width / windowSize.height;
+    camera.updateProjectionMatrix();
 
-        if (renderer) {
-          renderer.setSize(size.width, size.height);
-        }
+    if (renderer) {
+      renderer.setSize(windowSize.width, windowSize.height);
+    }
+  }, [windowSize, camera, renderer]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      style={{
+        width: windowSize.width + 'px',
+        height: windowSize.height + 'px'
       }}
-    >
-      {(state: any) => (
-        <canvas
-          ref={canvasRef}
-          style={{
-            width: state.width + 'px',
-            height: state.height + 'px'
-          }}
-        />
-      )}
-    </WindowSizeSensor>
+    />
   );
 };

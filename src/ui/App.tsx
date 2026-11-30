@@ -1,6 +1,5 @@
 import leetModel from '../__mock__/leet.mdl';
 import * as React from 'react';
-import { hot } from 'react-hot-loader';
 import DropzoneContainer from 'react-dropzone';
 import { ModelController } from '../lib/modelController';
 import { ModelData } from '../lib/modelDataParser';
@@ -15,7 +14,7 @@ import { GithubButton } from './GithubButton';
 import { StartScreen } from './StartScreen';
 
 /** Is need to show demo */
-export const App = hot(module)(() => {
+export const App = () => {
   const [modelController, setModelController] = React.useState<ModelController | undefined>(undefined);
   const [modelData, setModelData] = React.useState<ModelData | undefined>(undefined);
   const [isDemoShowed] = React.useState(location.search.indexOf('?demo') === 0);
@@ -83,4 +82,4 @@ export const App = hot(module)(() => {
       )}
     </FileContainer>
   );
-});
+};

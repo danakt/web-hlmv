@@ -2,7 +2,7 @@ import * as React from 'react';
 import styled from 'styled-components';
 import { DatItem } from './DatItem';
 import { DatLabelText } from './DatLabelText';
-import { ChromePicker } from 'react-color';
+import { HexColorInput, HexColorPicker } from 'react-colorful';
 
 const Color = styled.div`
   width: 60%;
@@ -29,6 +29,21 @@ const Picker = styled.div`
   position: absolute;
   right: 10px;
   top: 35px;
+  padding: 8px;
+  background: #1a1a1a;
+  box-shadow: rgba(0, 0, 0, 0.3) 0 2px 8px;
+`;
+
+const HexInput = styled(HexColorInput)`
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 8px;
+  padding: 4px;
+  border: 0;
+  background: #303030;
+  color: #fff;
+  font: inherit;
+  text-align: center;
 `;
 
 type Props = {
@@ -55,7 +70,8 @@ export const DatColor = (props: Props) => {
           <Overlay onClick={() => showPicker(false)} />
 
           <Picker>
-            <ChromePicker disableAlpha color={props.value} onChange={result => props.onChange(result.hex)} />
+            <HexColorPicker color={props.value} onChange={props.onChange} />
+            <HexInput prefixed color={props.value} onChange={props.onChange} />
           </Picker>
         </React.Fragment>
       )}

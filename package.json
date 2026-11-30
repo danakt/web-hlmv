@@ -38,9 +38,8 @@
     "@types/jest-image-snapshot": "^4.3.2",
     "@types/node": "^17.0.45",
     "@types/ramda": "^0.27.66",
-    "@types/react": "^17.0.94",
-    "@types/react-color": "^3.0.13",
-    "@types/react-dom": "^17.0.26",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@types/styled-components": "^5.1.36",
     "@types/three": "^0.185.4",
     "fast-png": "^6.4.0",
@@ -56,20 +55,18 @@
     "webpack-dev-server": "^5.2.7"
   },
   "resolutions": {
-    "@types/react": "^17.0.94",
     "@types/pixelmatch": "5.2.4"
   },
   "dependencies": {
     "fast-dataview": "^0.3.3",
     "gl-matrix": "^3.4.4",
-    "libreact": "^2.13.3",
     "multi-array-view": "^0.1.7",
     "ramda": "^0.28.0",
-    "react": "^17.0.2",
-    "react-color": "^2.19.3",
-    "react-dom": "^17.0.2",
-    "react-dropzone": "^11.7.1",
-    "react-hot-loader": "^4.13.1",
+    "react": "^19.3.1",
+    "react-colorful": "^5.8.2",
+    "react-dom": "^19.3.1",
+    "react-dropzone": "^20.2.1",
+    "react-is": "^19.3.1",
     "styled-components": "^5.3.11",
     "three": "^0.185.1"
   }
