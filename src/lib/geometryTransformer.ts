@@ -1,8 +1,11 @@
 import { vec3, quat, mat4 } from 'gl-matrix';
-import * as MultiArrayView from 'multi-array-view';
 import * as structs from '../const/structs';
-import { ANIM_VALUE, MOTION_X, MOTION_Z } from '../const/constants';
-import { ModelData } from './modelDataParser';
+import { MOTION_X, MOTION_Y, MOTION_Z } from '../const/constants';
+import type { ModelData } from './modelDataParser';
+import { getStructLength } from './binaryReader';
+import { short, ubyte } from './dataTypes';
+
+const ANIMATION_LENGTH = getStructLength(structs.animation);
 
 /**
  * Converts Euler angles into a quaternion
@@ -29,61 +32,68 @@ export function anglesToQuaternion(angles: vec3): quat {
 }
 
 /**
+ * Reads one animation channel of a bone at `frame` and at the frame after it. Values are run-length encoded
+ * as HLMV's `mstudioanimvalue_t`: a header entry holds `valid` and `total` counts, followed by `valid` values
+ */
+const readChannel = (dataView: DataView, offset: number, frame: number): [number, number] => {
+  const getValue = (index: number) => short.getValue(dataView, offset + index * short.byteLength);
+  const getValid = (index: number) => ubyte.getValue(dataView, offset + index * short.byteLength);
+  const getTotal = (index: number) => ubyte.getValue(dataView, offset + index * short.byteLength + ubyte.byteLength);
+
+  let i = 0;
+  let k = frame;
+
+  while (getTotal(i) <= k) {
+    k -= getTotal(i);
+    i += getValid(i) + 1;
+  }
+
+  const valid = getValid(i);
+  const isLastInRun = getTotal(i) <= k + 1;
+
+  if (valid > k) {
+    const current = getValue(i + k + 1);
+
+    if (valid > k + 1) {
+      return [current, getValue(i + k + 2)];
+    }
+
+    return [current, isLastInRun ? getValue(i + valid + 2) : current];
+  }
+
+  const current = getValue(i + valid);
+
+  return [current, isLastInRun ? getValue(i + valid + 2) : current];
+};
+
+/**
+ * Returns the byte offset of a bone's animation in a sequence; channel offsets are relative to it
+ */
+export const getAnimationOffset = (modelData: ModelData, sequenceIndex: number, boneIndex: number): number =>
+  modelData.sequences[sequenceIndex].animIndex + boneIndex * ANIMATION_LENGTH;
+
+/**
  * Calculates bone angle
  */
 export const calcBoneQuaternion = (
+  dataView: DataView,
   frame: number,
   bone: structs.Bone,
-  animOffset: Uint16Array,
-  animValues: MultiArrayView<number>,
-  sequenceIndex: number,
-  boneIndex: number,
+  animationOffset: number,
+  channelOffsets: Uint16Array,
   s: number
 ): quat => {
   const angle1: vec3 = vec3.create();
   const angle2: vec3 = vec3.create();
 
   for (let axis = 0; axis < 3; axis++) {
-    if (animOffset[axis + 3] == 0) {
+    if (channelOffsets[axis + 3] == 0) {
       angle2[axis] = angle1[axis] = bone.value[axis + 3]; // default;
     } else {
-      const getTotal = (index: number) => animValues.get(sequenceIndex, boneIndex, axis, index, ANIM_VALUE.TOTAL);
-      const getValue = (index: number) => animValues.get(sequenceIndex, boneIndex, axis, index, ANIM_VALUE.VALUE);
-      const getValid = (index: number) => animValues.get(sequenceIndex, boneIndex, axis, index, ANIM_VALUE.VALID);
+      const [value1, value2] = readChannel(dataView, animationOffset + channelOffsets[axis + 3], frame);
 
-      let i = 0;
-      let k = frame;
-
-      while (getTotal(i) <= k) {
-        k -= getTotal(i);
-        i += getValid(i) + 1;
-      }
-
-      // Bah, missing blend!
-      if (getValid(i) > k) {
-        angle1[axis] = getValue(i + k + 1);
-
-        if (getValid(i) > k + 1) {
-          angle2[axis] = getValue(i + k + 2);
-        } else {
-          if (getTotal(i) > k + 1) {
-            angle2[axis] = angle1[axis];
-          } else {
-            angle2[axis] = getValue(i + getValid(i) + 2);
-          }
-        }
-      } else {
-        angle1[axis] = getValue(i + getValid(i));
-
-        if (getTotal(i) > k + 1) {
-          angle2[axis] = angle1[axis];
-        } else {
-          angle2[axis] = getValue(i + getValid(i) + 2);
-        }
-      }
-
-      angle1[axis] = bone.value[axis + 3] + angle1[axis] * bone.scale[axis + 3];
-      angle2[axis] = bone.value[axis + 3] + angle2[axis] * bone.scale[axis + 3];
+      angle1[axis] = bone.value[axis + 3] + value1 * bone.scale[axis + 3];
+      angle2[axis] = bone.value[axis + 3] + value2 * bone.scale[axis + 3];
     }
   }
 
@@ -101,55 +111,23 @@ export const calcBoneQuaternion = (
  * Returns bone positions
  */
 export const getBonePositions = (
+  dataView: DataView,
   frame: number,
   bone: structs.Bone,
-  animOffset: Uint16Array,
-  animValues: MultiArrayView<number>,
-  sequenceIndex: number,
-  boneIndex: number,
-  // TODO: Do something about it
+  animationOffset: number,
+  channelOffsets: Uint16Array,
   s: number
 ): vec3 => {
-  // List of bone positions
   const position: vec3 = vec3.create();
 
   for (let axis = 0; axis < 3; axis++) {
-    position[axis] = bone.value[axis]; // default;
+    position[axis] = bone.value[axis];
 
-    // TOD: fix this part
+    if (channelOffsets[axis] != 0) {
+      const [value1, value2] = readChannel(dataView, animationOffset + channelOffsets[axis], frame);
 
-    // if (animOffset[axis] != 0) {
-    //   const getTotal = (index: number) => animValues.get(sequenceIndex, boneIndex, axis, index, ANIM_VALUE.TOTAL)
-    //   const getValue = (index: number) => animValues.get(sequenceIndex, boneIndex, axis, index, ANIM_VALUE.VALUE)
-    //   const getValid = (index: number) => animValues.get(sequenceIndex, boneIndex, axis, index, ANIM_VALUE.VALID)
-
-    //   let i = 0
-    //   let k = frame
-
-    //   // find span of values that includes the frame we want
-    //   while (getTotal(i) <= k) {
-    //     k -= getTotal(i)
-    //     i += getValid(i) + 1
-    //   }
-
-    //   // if we're inside the span
-    //   if (getValid(i) > k) {
-    //     // and there's more data in the span
-    //     if (getValid(i) > k + 1) {
-    //       position[axis] += (getValue(i + k + 1) * (1.0 - s) + s * getValue(i + k + 2)) * bone.scale[axis]
-    //     } else {
-    //       position[axis] += getValue(i + k + 1) * bone.scale[axis]
-    //     }
-    //   } else {
-    //     // are we at the end of the repeating values section and there's another section with data?
-    //     if (getTotal(i) <= k + 1) {
-    //       position[axis]
-    //         += (getValue(i + getValid(i)) * (1.0 - s) + s * getValue(i + getValid(i) + 2)) * bone.scale[axis]
-    //     } else {
-    //       position[axis] += getValue(i + getValid(i)) * bone.scale[axis]
-    //     }
-    //   }
-    // }
+      position[axis] += (value1 * (1 - s) + value2 * s) * bone.scale[axis];
+    }
   }
 
   return position;
@@ -187,35 +165,35 @@ export const calcRotations = (
   // TODO: Do something about it
   s = 0
 ): mat4[] => {
-  const boneQuaternions: quat[] = modelData.bones.map((_, boneIndex): quat =>
+  const boneQuaternions: quat[] = modelData.bones.map((bone, boneIndex): quat =>
     calcBoneQuaternion(
+      modelData.dataView,
       frame,
-      modelData.bones[boneIndex],
+      bone,
+      getAnimationOffset(modelData, sequenceIndex, boneIndex),
       modelData.animations[sequenceIndex][boneIndex].offset,
-      modelData.animValues,
-      sequenceIndex,
-      boneIndex,
       s
     )
   );
 
-  const bonesPositions: vec3[] = modelData.bones.map((_, boneIndex): vec3 =>
+  const bonesPositions: vec3[] = modelData.bones.map((bone, boneIndex): vec3 =>
     getBonePositions(
+      modelData.dataView,
       frame,
-      modelData.bones[boneIndex],
+      bone,
+      getAnimationOffset(modelData, sequenceIndex, boneIndex),
       modelData.animations[sequenceIndex][boneIndex].offset,
-      modelData.animValues,
-      sequenceIndex,
-      boneIndex,
       s
     )
   );
 
-  for (const axis of [MOTION_X, MOTION_X, MOTION_Z]) {
-    if (modelData.sequences[sequenceIndex].motionType & axis) {
-      bonesPositions[modelData.sequences[sequenceIndex].motionBone][1] = 0;
+  // Keep the model in place for sequences that move it, like walking
+  const { motionType, motionBone } = modelData.sequences[sequenceIndex];
+  [MOTION_X, MOTION_Y, MOTION_Z].forEach((motionFlag, axis) => {
+    if (motionType & motionFlag) {
+      bonesPositions[motionBone][axis] = 0;
     }
-  }
+  });
 
   return calcBoneTransforms(boneQuaternions, bonesPositions, modelData.bones);
 };

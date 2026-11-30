@@ -114,18 +114,6 @@ describe('parsing model parts', () => {
 
     expect(animations).toMatchSnapshot('leet animation');
   });
-
-  test('should parse animation values', () => {
-    const sequences = ModelParser.parseSequences(dataView, header.seqIndex, header.numSeq);
-    const animations = ModelParser.parseAnimations(dataView, sequences, header.numBones);
-
-    const animValues = ModelParser.parseAnimValues(dataView, sequences, animations, header.numBones);
-    const slicedAnimValues1 = (animValues.array as Int16Array).slice(0, 1000);
-    const slicedAnimValues2 = (animValues.array as Int16Array).slice(10000, 11000);
-
-    expect(slicedAnimValues1).toMatchSnapshot('leet animation values from 0 to 1000');
-    expect(slicedAnimValues2).toMatchSnapshot('leet animation values from 10 000 to 11 000');
-  });
 });
 
 describe('parsing whole model', () => {
@@ -153,7 +141,7 @@ describe('parsing whole model', () => {
       'vertBoneBuffer',
       'triangles',
       'animations',
-      'animValues'
+      'dataView'
     ];
 
     const modelData: ModelParser.ModelData = ModelParser.parseModel(leetBuffer);

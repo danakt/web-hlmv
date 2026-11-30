@@ -1,7 +1,6 @@
 import FastDataView from 'fast-dataview';
-import MultiArrayView from 'multi-array-view';
 import * as structs from '../const/structs';
-import { MAX_SRCBONES, AXLES_NUM, ANIM_VALUE, VERSION } from '../const/constants';
+import { VERSION } from '../const/constants';
 import * as BinaryReader from './binaryReader';
 import { Struct, StructResult, short, ubyte } from './dataTypes';
 
@@ -111,44 +110,6 @@ export const parseAnimations = (
   sequences.map(sequence => BinaryReader.readStructMultiple(dataView, structs.animation, sequence.animIndex, numBones));
 
 /**
- * Parses animation values
- */
-export const parseAnimValues = (
-  dataView: DataView,
-  sequences: structs.SequenceDesc[],
-  animations: structs.Animation[][],
-  numBones: number
-): MultiArrayView<number> => {
-  const animStructLength = BinaryReader.getStructLength(structs.animation);
-
-  // Create frames values array
-  const animValues = MultiArrayView.create([sequences.length, numBones, AXLES_NUM, MAX_SRCBONES, 3], Int16Array);
-
-  for (let i = 0; i < sequences.length; i++) {
-    for (let j = 0; j < numBones; j++) {
-      const animationIndex = /* seqGroup.data + */ sequences[i].animIndex + j * animStructLength;
-
-      for (let axis = 0; axis < AXLES_NUM; axis++) {
-        for (let v = 0; v < MAX_SRCBONES; v++) {
-          const offset = animationIndex + animations[i][j].offset[axis + AXLES_NUM] + v * short.byteLength;
-
-          // Using the "method" instead of applying a structure is an optimization of reading
-          const value = short.getValue(dataView, offset);
-          const valid = ubyte.getValue(dataView, offset);
-          const total = ubyte.getValue(dataView, offset + ubyte.byteLength);
-
-          animValues.set(value, i, j, axis, v, ANIM_VALUE.VALUE);
-          animValues.set(valid, i, j, axis, v, ANIM_VALUE.VALID);
-          animValues.set(total, i, j, axis, v, ANIM_VALUE.TOTAL);
-        }
-      }
-    }
-  }
-
-  return animValues;
-};
-
-/**
  * Returns parsed data of MDL file. A MDL file is a binary buffer divided in
  * two part: header and data. Information about the data and their position is
  * in the header.
@@ -186,8 +147,6 @@ export const parseModel = (modelBuffer: ArrayBuffer) => {
   const sequences = parseSequences(dataView, header.seqIndex, header.numSeq);
   // Bones animations
   const animations = parseAnimations(dataView, sequences, header.numBones);
-  // Animation frames
-  const animValues = parseAnimValues(dataView, sequences, animations, header.numBones);
 
   const modelData = {
     /** The header of the MDL file */
@@ -231,8 +190,8 @@ export const parseModel = (modelBuffer: ArrayBuffer) => {
 
     /** Bones animations */
     animations,
-    /** Animation frames */
-    animValues
+    /** View of the whole file. Animation values are decoded from it on demand, see `geometryTransformer` */
+    dataView
   };
 
   return modelData;

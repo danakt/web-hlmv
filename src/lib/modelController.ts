@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { ModelData } from './modelDataParser';
-import { MeshRenderData } from './modelRenderer';
+import { MeshRenderData, centerContainer } from './modelRenderer';
 
 /**
  * Calculates frame index by animation time, fps and frames number
@@ -164,6 +164,7 @@ export const createModelController = (
   meshes: THREE.Mesh[][][],
   meshesRenderData: MeshRenderData[][][],
   modelData: ModelData,
+  container: THREE.Object3D,
   initialSequence: number = 0
 ) => {
   let playbackRate = 1;
@@ -190,6 +191,7 @@ export const createModelController = (
   );
 
   // Setting default animation
+  centerContainer(container, modelData.sequences[activeSequenceIndex]);
   meshControllers.forEach(bodyPart =>
     bodyPart.forEach(subModel => subModel.forEach(controller => controller.setAnimation(activeSequenceIndex)))
   );
@@ -271,6 +273,7 @@ export const createModelController = (
      */
     setAnimation: (sequenceIndex: number) => {
       activeSequenceIndex = sequenceIndex;
+      centerContainer(container, modelData.sequences[sequenceIndex]);
 
       meshControllers.forEach(bodyPart =>
         bodyPart.forEach(subModel => subModel.forEach(controller => controller.setAnimation(sequenceIndex)))

@@ -101,14 +101,14 @@ export const Renderer = (props: Props) => {
     [meshesRenderData, modelData, textures]
   );
 
-  // Creating model controller
-  const controller: ModelController = React.useMemo(
-    () => createModelController(meshes, meshesRenderData, modelData),
-    [meshes, meshesRenderData, modelData]
-  );
-
   // Mesh container
   const container = React.useMemo(() => createContainer(meshes), [meshes]);
+
+  // Creating model controller
+  const controller: ModelController = React.useMemo(
+    () => createModelController(meshes, meshesRenderData, modelData, container),
+    [meshes, meshesRenderData, modelData, container]
+  );
 
   // Updating scene objects
   React.useEffect(() => {
