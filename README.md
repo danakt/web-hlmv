@@ -8,8 +8,12 @@ This repo contains the source code powering [danakt.com/web-hlmv](https://danakt
 
 ## Todo
 
-- Add viewing textures
-- Add chrome textures
+- Add viewing textures: 2D preview, UV map, export to PNG, texture flags
+- Show bones, hitboxes, attachments and eye position
+- Add render modes: wireframe, flat and smooth shading
+- Add ground with mirroring
+- Add skin families and bone controllers
+- Show sequence events
 - Make parsing and processing models in worker
 
 Create an [issue](https://github.com/danakt/web-hlmv/issues) to offer new features.
