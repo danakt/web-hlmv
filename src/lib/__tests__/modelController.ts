@@ -68,4 +68,17 @@ describe('test mesh controller', () => {
 
     expect(() => controller.setAnimation(1)).not.toThrow();
   });
+
+  test.each([
+    [2, 0.02],
+    [0.5, 0.005]
+  ])('should play %fx as fast as normal speed', (rate, expectedTime) => {
+    const controller = createMeshController(createMesh(), createMeshRenderData(), createModelData());
+
+    controller.setAnimation(0);
+    controller.setPlaybackRate(rate);
+    controller.update(0.01);
+
+    expect(controller.getCurrentTime()).toBeCloseTo(expectedTime);
+  });
 });
