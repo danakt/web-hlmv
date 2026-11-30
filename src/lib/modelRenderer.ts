@@ -198,3 +198,25 @@ export const createContainer = (meshes: THREE.Mesh[][][]) => {
 export const centerContainer = (container: THREE.Object3D, sequence: structs.SequenceDesc) => {
   container.position.y = -(sequence.bbmin[2] + sequence.bbmax[2]) / 2;
 };
+
+/**
+ * Frees the GPU memory of the model's meshes. Textures are shared between meshes, so each is disposed once
+ */
+export const disposeContainer = (container: THREE.Object3D) => {
+  const textures = new Set<THREE.Texture>();
+
+  container.traverse(object => {
+    if (object instanceof THREE.Mesh) {
+      const material = object.material as THREE.MeshBasicMaterial;
+
+      if (material.map) {
+        textures.add(material.map);
+      }
+
+      object.geometry.dispose();
+      material.dispose();
+    }
+  });
+
+  textures.forEach(texture => texture.dispose());
+};

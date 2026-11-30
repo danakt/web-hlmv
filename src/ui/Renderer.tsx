@@ -5,7 +5,7 @@ import styles from './Renderer.module.css';
 import { ResetViewIcon } from './icons';
 import { ModelData, parseModel } from '../lib/modelDataParser';
 import { buildTexture } from '../lib/textureBuilder';
-import { prepareRenderData, createModelMeshes, createContainer } from '../lib/modelRenderer';
+import { prepareRenderData, createModelMeshes, createContainer, disposeContainer } from '../lib/modelRenderer';
 import { createModelController, ModelController } from '../lib/modelController';
 import {
   createOrbitControls,
@@ -89,6 +89,16 @@ export const Renderer = React.memo((props: Props) => {
     [camera, canvasRef.current]
   );
 
+  // The GPU memory of the previous model is freed right away instead of whenever the garbage collector runs
+  React.useEffect(
+    () => () => {
+      orbitControls?.dispose();
+      renderer?.dispose();
+      renderer?.forceContextLoss();
+    },
+    [renderer, orbitControls]
+  );
+
   // Scene lights
   // Note: you can pass lights color to arguments
   const lights = React.useMemo(() => createLights(), []);
@@ -129,6 +139,7 @@ export const Renderer = React.memo((props: Props) => {
       return () => {
         scene.remove(container);
         scene.remove(...lights);
+        disposeContainer(container);
       };
     }
   }, [container, scene, lights]);
