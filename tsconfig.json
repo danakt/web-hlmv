@@ -4,9 +4,7 @@
     "module": "commonjs",
     "lib": ["dom", "ES2020"],
     "strict": true,
-    "experimentalDecorators": true,
-    "emitDecoratorMetadata": true,
-    "jsx": "react",
+    "jsx": "react-jsx",
     "esModuleInterop": true
   }
 }

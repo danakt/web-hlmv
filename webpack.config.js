@@ -11,7 +11,7 @@ module.exports = {
       // Model loading
       {
         test: /\.mdl$/,
-        use: 'file-loader'
+        type: 'asset/resource'
       }
     ]
   },
@@ -20,7 +20,8 @@ module.exports = {
   },
   output: {
     filename: 'bundle.[contenthash].js',
-    path: path.resolve(__dirname, 'dist')
+    path: path.resolve(__dirname, 'dist'),
+    clean: true
   },
   plugins: [
     new HtmlWebpackPlugin({
