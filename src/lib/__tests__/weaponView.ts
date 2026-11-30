@@ -1,14 +1,7 @@
 import * as THREE from 'three';
 import { createContainer } from '../modelRenderer';
-import {
-  clampWeaponFov,
-  createWeaponCamera,
-  getGameFrame,
-  getVerticalFov,
-  isViewModel,
-  placeWeaponCamera,
-  setContainerMirror
-} from '../weaponView';
+import { clampWeaponFov, getGameFrame, getVerticalFov, isViewModel } from '../weaponFrame';
+import { createWeaponCamera, placeWeaponCamera, setContainerMirror } from '../weaponView';
 
 describe('isViewModel', () => {
   test.each([
