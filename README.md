@@ -1,6 +1,6 @@
 # Web Half-Life Model Viewer [![Deploy](https://github.com/danakt/web-hlmv/actions/workflows/deploy.yml/badge.svg)](https://github.com/danakt/web-hlmv/actions/workflows/deploy.yml)
 
-This repo contains the source code powering [danakt.com/web-hlmv](https://danakt.com/web-hlmv). It lets you look at Half-Life and other GoldSrc models (`.mdl`) right in the browser, on any system or phone, with nothing to install: play their animations, switch body parts and check how a weapon looks in first person. The interface is inspired by [Jed's Half-Life Model Viewer](https://github.com/NeilJed).
+This repo contains the source code powering [danakt.com/web-hlmv](https://danakt.com/web-hlmv). It lets you look at Half-Life and other GoldSrc models (`.mdl`) right in the browser, on any system or phone, with nothing to install: play their animations, switch body parts and check how a weapon looks in first person. The interface is inspired by *[Jed's](https://github.com/NeilJed) Half-Life Model Viewer*.
 
 ![Screenshot](./screenshot.png)
 
