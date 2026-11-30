@@ -1,10 +1,9 @@
 import leetModel from '../__mock__/leet.mdl';
 import * as React from 'react';
 import DropzoneContainer from 'react-dropzone';
-import { ModelController } from '../lib/modelController';
-import { ModelData } from '../lib/modelDataParser';
+import type { ModelController } from '../lib/modelController';
+import type { ModelData } from '../lib/modelDataParser';
 import { LoadingScreen } from './LoadingScreen';
-import { Renderer } from './Renderer';
 import { Controller } from './Controller';
 import { GlobalStyles } from './GlobalStyles';
 import { Dropzone } from './Dropzone';
@@ -12,6 +11,9 @@ import { BackgroundContainer } from './BackgroundContainer';
 import { FileContainer } from './FileContainer';
 import { GithubButton } from './GithubButton';
 import { StartScreen } from './StartScreen';
+
+// Loaded on demand so the start screen does not wait for three.js
+const Renderer = React.lazy(() => import('./Renderer.js').then(module => ({ default: module.Renderer })));
 
 /** Is need to show demo */
 export const App = () => {
@@ -65,13 +67,13 @@ export const App = () => {
                     {isLoading && <LoadingScreen>Loading...</LoadingScreen>}
 
                     {buffer && !isLoading && (
-                      <React.Fragment>
+                      <React.Suspense fallback={<LoadingScreen>Loading...</LoadingScreen>}>
                         <Renderer
                           modelBuffer={buffer}
                           setModelController={setModelController}
                           setModelData={setModelData}
                         />
-                      </React.Fragment>
+                      </React.Suspense>
                     )}
                   </React.Fragment>
                 )}

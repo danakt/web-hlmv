@@ -10,7 +10,7 @@ import {
   createRenderer,
   createCamera,
   createLights,
-  createClock,
+  createTimer,
   createScene
 } from '../lib/screneRenderer';
 
@@ -61,9 +61,10 @@ export const Renderer = (props: Props) => {
 
   // Camera
   const camera = React.useMemo(() => createCamera(), []);
-  // Clock
-  const clock = React.useMemo(() => createClock(), []);
-  // Clock
+  const timer = React.useMemo(() => createTimer(), []);
+  React.useEffect(() => () => timer.dispose(), [timer]);
+
+  // Scene
   const scene = React.useMemo(() => createScene(), []);
 
   // Three renderer
@@ -135,7 +136,8 @@ export const Renderer = (props: Props) => {
       orbitControls.update();
     }
 
-    const delta = clock.getDelta();
+    timer.update();
+    const delta = timer.getDelta();
     controller.update(delta);
 
     if (renderer) {

@@ -39,10 +39,18 @@ module.exports = {
     ]
   },
   resolve: {
-    extensions: ['.tsx', '.ts', '.js']
+    extensions: ['.tsx', '.ts', '.js'],
+    extensionAlias: { '.js': ['.ts', '.tsx', '.js'] }
+  },
+  performance: {
+    // Budgets sit just above current sizes so growth gets flagged; models and source maps load on demand
+    assetFilter: file => /\.(js|css)$/.test(file),
+    maxEntrypointSize: 300 * 1024,
+    maxAssetSize: 640 * 1024
   },
   output: {
     filename: 'bundle.[contenthash].js',
+    chunkFilename: '[name].[contenthash].js',
     path: path.resolve(__dirname, 'dist'),
     clean: true
   },
