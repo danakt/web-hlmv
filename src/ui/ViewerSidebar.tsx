@@ -1,6 +1,5 @@
 import * as React from 'react';
-import type { ModelController } from '../lib/modelController';
-import type { ModelData } from '../lib/modelDataParser';
+import type { ModelControls } from './useModelControls';
 import { Sidebar } from './layout/Sidebar';
 import { Controller } from './Controller';
 import { DisplayIcon } from './icons';
@@ -10,9 +9,7 @@ type Props = {
   onCollapsedChange: (isCollapsed: boolean) => void;
   backgroundColor: string;
   onBackgroundColorUpdate: (color: string) => void;
-  modelController?: ModelController;
-  modelData?: ModelData;
-  isLoading: boolean;
+  controls?: ModelControls;
   onModelLoad: (file: File) => void;
 };
 
@@ -30,10 +27,8 @@ export const ViewerSidebar = (props: Props) => (
         icon: <DisplayIcon />,
         content: (
           <Controller
-            isLoading={props.isLoading}
             backgroundColor={props.backgroundColor}
-            modelController={props.modelController}
-            modelData={props.modelData}
+            controls={props.controls}
             onBackgroundColorUpdate={props.onBackgroundColorUpdate}
             onModelLoad={props.onModelLoad}
           />

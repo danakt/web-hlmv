@@ -62,7 +62,7 @@ type Props = {
   setModelData: (modelData: ModelData) => void;
 };
 
-export const Renderer = (props: Props) => {
+export const Renderer = React.memo((props: Props) => {
   const wrapperRef = React.useRef<HTMLDivElement>(null);
   const viewportSize = useElementSize(wrapperRef);
 
@@ -176,4 +176,4 @@ export const Renderer = (props: Props) => {
       </button>
     </div>
   );
-};
+});

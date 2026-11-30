@@ -1,0 +1,143 @@
+.selectTrigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid #3a3a3a;
+  border-radius: 4px;
+  background: #303030;
+  color: #eee;
+  font: inherit;
+  cursor: pointer;
+}
+
+.selectTrigger:hover {
+  background: #3c3c3c;
+}
+
+.selectTrigger:focus-visible {
+  outline: 2px solid #2fa1d6;
+  outline-offset: -1px;
+}
+
+.selectTrigger[data-disabled] {
+  color: #777;
+  cursor: default;
+}
+
+.selectValue {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.selectIcon {
+  flex: none;
+  color: #9a9a9a;
+}
+
+.selectContent {
+  z-index: 20;
+  min-width: var(--radix-select-trigger-width);
+  max-height: min(50vh, var(--radix-select-content-available-height));
+  overflow: hidden;
+  border: 1px solid #3a3a3a;
+  border-radius: 4px;
+  background: #222;
+  color: #eee;
+  font-family: 'Inconsolata', monospace;
+  font-size: 14px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+.selectViewport {
+  padding: 4px;
+}
+
+.selectItem {
+  padding: 5px 8px;
+  border-radius: 3px;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+}
+
+.selectItem[data-highlighted] {
+  background: #2fa1d6;
+  color: #fff;
+}
+
+.selectItem[data-state='checked'] {
+  font-weight: 700;
+}
+
+.slider {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 28px;
+  touch-action: none;
+  user-select: none;
+  cursor: pointer;
+}
+
+.slider[data-disabled] {
+  cursor: default;
+}
+
+.sliderTrack {
+  position: relative;
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: #3a3a3a;
+}
+
+.sliderRange {
+  position: absolute;
+  height: 100%;
+  border-radius: 2px;
+  background: #2fa1d6;
+}
+
+.sliderThumb {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.sliderThumb:focus-visible {
+  outline: 2px solid #2fa1d6;
+  outline-offset: 2px;
+}
+
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: #eee;
+  cursor: pointer;
+}
+
+.iconButton:hover {
+  background: #303030;
+}
+
+.iconButton:focus-visible {
+  outline: 2px solid #2fa1d6;
+  outline-offset: -2px;
+}

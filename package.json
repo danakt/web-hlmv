@@ -55,6 +55,8 @@
     "webpack-dev-server": "^6.1.0"
   },
   "dependencies": {
+    "@radix-ui/react-select": "^2.4.1",
+    "@radix-ui/react-slider": "^1.6.1",
     "@radix-ui/react-tabs": "^1.2.1",
     "fast-dataview": "^0.3.3",
     "github-buttons": "^2.33.1",
