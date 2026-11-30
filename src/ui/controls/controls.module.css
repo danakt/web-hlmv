@@ -141,3 +141,94 @@
   outline: 2px solid #2fa1d6;
   outline-offset: -2px;
 }
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+}
+
+.fieldLabel {
+  flex: 0 0 40%;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #bbb;
+}
+
+.fieldControl {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.fieldControl > * {
+  flex: 1;
+}
+
+.button {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid #3a3a3a;
+  border-radius: 4px;
+  background: #303030;
+  color: #eee;
+  font: inherit;
+  cursor: pointer;
+}
+
+.button:hover,
+.colorTrigger:hover {
+  background: #3c3c3c;
+}
+
+.button:focus-visible,
+.colorTrigger:focus-visible {
+  outline: 2px solid #2fa1d6;
+  outline-offset: -1px;
+}
+
+.colorTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid #3a3a3a;
+  border-radius: 4px;
+  background: #303030;
+  color: #eee;
+  font: inherit;
+  cursor: pointer;
+}
+
+.colorSwatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.colorPopover {
+  z-index: 20;
+  padding: 8px;
+  border: 1px solid #3a3a3a;
+  border-radius: 4px;
+  background: #222;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+.colorHexInput {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 8px;
+  padding: 4px;
+  border: 0;
+  border-radius: 3px;
+  background: #303030;
+  color: #fff;
+  font: inherit;
+  text-align: center;
+}

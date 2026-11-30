@@ -37,6 +37,7 @@ export const App = () => {
         <DropzoneContainer noClick onDrop={files => setFile(files[0])}>
           {({ getRootProps, getInputProps, isDragActive, open }) => (
             <div {...getRootProps()}>
+              <input {...getInputProps()} />
               <BackgroundContainer>
                 {({ backgroundColor }, { setBackgroundColor }) => {
                   const controls = buffer && !isLoading ? loadedControls : undefined;
@@ -51,12 +52,7 @@ export const App = () => {
                         viewport={
                           <React.Fragment>
                             {(isDragActive || (!buffer && !isLoading)) && (
-                              <Dropzone
-                                backgroundColor={backgroundColor}
-                                onFileLoad={file => setFile(file)}
-                                isDragActive={isDragActive}
-                                inputProps={getInputProps()}
-                              >
+                              <Dropzone backgroundColor={backgroundColor} isDragActive={isDragActive}>
                                 {isDragActive ? (
                                   'Drop model here...'
                                 ) : (
@@ -93,7 +89,6 @@ export const App = () => {
                               backgroundColor={backgroundColor}
                               onBackgroundColorUpdate={setBackgroundColor}
                               controls={controls}
-                              onModelLoad={file => setFile(file)}
                             />
                           </React.Suspense>
                         }

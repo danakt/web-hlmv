@@ -10,9 +10,15 @@ type Props = {
 
 export const TopBar = (props: Props) => (
   <div className={styles.topBar}>
-    <button type="button" className={styles.openButton} title="Open model" onClick={props.onOpenFile}>
+    <button
+      type="button"
+      className={styles.openButton}
+      title={props.modelName ? `${props.modelName}\nOpen another model` : 'Open model'}
+      onClick={props.onOpenFile}
+    >
       <FolderIcon />
-      <span className={styles.name}>{props.modelName ?? 'Open model'}</span>
+      {/* Models store the path they were compiled at, often a long Windows path */}
+      <span className={styles.name}>{props.modelName?.split(/[\\/]/).pop() ?? 'Open model'}</span>
     </button>
 
     <GithubButton />
