@@ -34,7 +34,7 @@ export const App = () => {
   return (
     <FileContainer defaultFileUrl={isDemoShowed ? demoFileUrl : null}>
       {({ buffer, isLoading }, { setFile, setFileUrl }) => (
-        <DropzoneContainer noClick onDrop={files => setFile(files[0])}>
+        <DropzoneContainer noClick noKeyboard onDrop={files => setFile(files[0])}>
           {({ getRootProps, getInputProps, isDragActive, open }) => (
             <div {...getRootProps()}>
               <input {...getInputProps()} />

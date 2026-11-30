@@ -16,8 +16,17 @@ type Props = {
 };
 
 export const Slider = (props: Props) => {
-  // Keyboard changes commit without a pointer press, so they must not end a drag that never started
-  const isDraggingRef = React.useRef(false);
+  const isDisabled = props.max <= props.min;
+
+  // The drag ends when the pointer is released: Radix commits only changed values, so a click in place never commits
+  const startDrag = () => {
+    if (isDisabled) {
+      return;
+    }
+
+    props.onChangeStart?.();
+    window.addEventListener('pointerup', () => props.onChangeComplete?.(), { once: true });
+  };
 
   return (
     <RadixSlider.Root
@@ -26,18 +35,9 @@ export const Slider = (props: Props) => {
       min={props.min}
       max={props.max}
       step={props.step ?? 1}
-      disabled={props.max <= props.min}
-      onPointerDown={() => {
-        isDraggingRef.current = true;
-        props.onChangeStart?.();
-      }}
+      disabled={isDisabled}
+      onPointerDown={startDrag}
       onValueChange={([value]) => props.onChange(value)}
-      onValueCommit={() => {
-        if (isDraggingRef.current) {
-          isDraggingRef.current = false;
-          props.onChangeComplete?.();
-        }
-      }}
     >
       <RadixSlider.Track className={styles.sliderTrack}>
         <RadixSlider.Range className={styles.sliderRange} />

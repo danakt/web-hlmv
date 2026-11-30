@@ -6,9 +6,31 @@ type Handlers = {
   right: () => void;
 };
 
-const isTyping = (target: EventTarget | null) =>
-  target instanceof HTMLElement &&
-  (target.matches('input, textarea, select, [contenteditable]') || target.closest('[role="listbox"]') !== null);
+type KeyEventLike = Pick<KeyboardEvent, 'key' | 'altKey' | 'ctrlKey' | 'metaKey' | 'defaultPrevented'> & {
+  target: { closest?: (selector: string) => unknown } | null;
+};
+
+const KEYS: Record<string, keyof Handlers> = { ' ': 'space', ArrowLeft: 'left', ArrowRight: 'right' };
+
+const OWNS_ALL_KEYS = 'input, textarea, select, [contenteditable], [role="tab"], [role="combobox"], [role="listbox"]';
+
+/**
+ * Returns the playback action of a key press, unless the focused element uses that key itself
+ */
+export const getHotkey = (event: KeyEventLike): keyof Handlers | undefined => {
+  const hotkey = KEYS[event.key];
+  const closest = (selector: string) => Boolean(event.target?.closest?.(selector));
+
+  if (!hotkey || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || closest(OWNS_ALL_KEYS)) {
+    return undefined;
+  }
+
+  if (hotkey === 'space' ? closest('button') : closest('[role="slider"]')) {
+    return undefined;
+  }
+
+  return hotkey;
+};
 
 export const useHotkeys = (handlers: Handlers) => {
   const handlersRef = React.useRef(handlers);
@@ -16,22 +38,12 @@ export const useHotkeys = (handlers: Handlers) => {
 
   React.useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.altKey || event.ctrlKey || event.metaKey || isTyping(event.target)) {
-        return;
+      const hotkey = getHotkey(event as KeyEventLike);
+
+      if (hotkey) {
+        event.preventDefault();
+        handlersRef.current[hotkey]();
       }
-
-      const handler = { ' ': 'space', ArrowLeft: 'left', ArrowRight: 'right' }[event.key] as keyof Handlers | undefined;
-
-      // Arrow keys belong to a focused slider or tab list
-      if (
-        !handler ||
-        (handler !== 'space' && (event.target as HTMLElement).closest?.('[role="slider"], [role="tablist"]'))
-      ) {
-        return;
-      }
-
-      event.preventDefault();
-      handlersRef.current[handler]();
     };
 
     window.addEventListener('keydown', onKeyDown);
