@@ -5,8 +5,9 @@ import { MeshRenderData, centerContainer } from './modelRenderer';
 /**
  * Calculates frame index by animation time, fps and frames number
  */
-const getCurrentFrame = (time: number, fps: number, numFrames: number) =>
-  Math.floor((time % (numFrames / fps)) / (1 / fps));
+export const getCurrentFrame = (time: number, fps: number, numFrames: number) =>
+  // The tolerance keeps a frame's own start time, which carries a rounding error, from reading as the frame before
+  Math.floor((time % (numFrames / fps)) * fps + 1e-6) % numFrames;
 
 /**
  * Returns the mesh's animation clips
@@ -75,7 +76,7 @@ export const createMeshController = (
      * @param rate
      */
     setPlaybackRate: (rate: number) => {
-      mixer.timeScale = rate !== 0 ? 1 / rate : 0;
+      mixer.timeScale = rate;
     },
 
     /**

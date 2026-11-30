@@ -12,7 +12,6 @@ This repo contains the source code powering [danakt.com/web-hlmv](https://danakt
 - Add viewing textures
 - Add chrome textures
 - Make parsing and processing models in worker
-- Make mobile interface
 
 Create an [issue](https://github.com/danakt/web-hlmv/issues) to offer new features.
 

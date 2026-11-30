@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { INITIAL_UI_BACKGROUND } from '../const/constants';
-
-const LOCAL_STORAGE_KEY = '__hlmv_background_color';
+import { usePersistentState } from './usePersistentState';
 
 type Data = {
   backgroundColor: string;
@@ -19,11 +18,7 @@ type Props = {
  * Background color container
  */
 export const BackgroundContainer = (props: Props) => {
-  const [color, setColor] = React.useState(() => localStorage.getItem(LOCAL_STORAGE_KEY) || INITIAL_UI_BACKGROUND);
-
-  React.useEffect(() => {
-    localStorage.setItem(LOCAL_STORAGE_KEY, color);
-  }, [color]);
+  const [color, setColor] = usePersistentState<string>('__hlmv_background_color', INITIAL_UI_BACKGROUND);
 
   return (
     <React.Fragment>{props.children({ backgroundColor: color }, { setBackgroundColor: setColor })}</React.Fragment>

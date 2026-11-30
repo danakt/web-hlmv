@@ -1,0 +1,98 @@
+.tab {
+  display: flex;
+  flex-direction: column;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 12px;
+  border-bottom: 1px solid #272727;
+}
+
+.section > button {
+  align-self: flex-start;
+}
+
+.heading {
+  overflow: hidden;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #fff;
+  font-weight: 700;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: 6px;
+  color: #bbb;
+}
+
+.stats dd {
+  color: #eee;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The list scrolls on its own so the active sequence's details stay in view */
+.sequencesTab {
+  height: 100%;
+}
+
+.sequenceList {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.sequenceItem {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: #ddd;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sequenceItem:hover {
+  background: #262626;
+}
+
+.sequenceItem:focus-visible {
+  outline: 2px solid #2fa1d6;
+  outline-offset: -2px;
+}
+
+.sequenceItem.active {
+  background: #2fa1d6;
+  color: #fff;
+}
+
+.sequenceIndex {
+  flex: none;
+  min-width: 3ch;
+  color: #777;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.active .sequenceIndex {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.sequenceLabel {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

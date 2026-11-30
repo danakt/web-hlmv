@@ -1,0 +1,61 @@
+.layout {
+  --sidebar-width: 320px;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--sidebar-width);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'top sidebar'
+    'viewport sidebar'
+    'timeline sidebar';
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.collapsed {
+  --sidebar-width: 48px;
+}
+
+.topBar {
+  grid-area: top;
+}
+
+.viewport {
+  grid-area: viewport;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.timeline {
+  grid-area: timeline;
+}
+
+.sidebar {
+  grid-area: sidebar;
+  min-height: 0;
+}
+
+/* Phones: the same parts stacked, the panel under the timeline */
+@media (max-width: 767px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'top'
+      'viewport'
+      'timeline'
+      'sidebar';
+  }
+
+  .sidebar {
+    height: 40vh;
+    height: 40dvh;
+  }
+
+  .collapsed .sidebar {
+    height: auto;
+  }
+}

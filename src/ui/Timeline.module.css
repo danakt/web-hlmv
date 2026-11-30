@@ -1,0 +1,56 @@
+.timeline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 6px 10px;
+  background: #1a1a1a;
+  border-top: 1px solid #272727;
+  color: #eee;
+}
+
+.buttons {
+  display: flex;
+  flex: none;
+}
+
+.scrubber {
+  flex: 1;
+  min-width: 80px;
+}
+
+.frame {
+  flex: none;
+  min-width: 7ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: #bbb;
+}
+
+.sequence {
+  flex: 0 1 180px;
+}
+
+.rate {
+  flex: none;
+  width: 72px;
+}
+
+@media (max-width: 767px) {
+  .timeline {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    padding: 6px 8px;
+  }
+
+  .scrubber {
+    order: 1;
+    flex-basis: 100%;
+    height: 36px;
+  }
+
+  .sequence {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
