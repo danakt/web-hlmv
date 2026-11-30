@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { ModelData } from '../modelDataParser';
 import { MeshRenderData } from '../modelRenderer';
-import { createMeshController, getCurrentFrame } from '../modelController';
+import { createMeshController, createModelController, getCurrentFrame } from '../modelController';
 
 // Equal frame counts: three's morph texture cache keys on count alone, so this is the case it fails to evict
 const sequenceFrames = [2, 2];
@@ -92,4 +92,21 @@ test.each([10, 12, 15, 16, 24, 30])('should read back every frame set at %i fps'
       expect(getCurrentFrame((duration / numFrames) * frame, fps, numFrames)).toBe(frame);
     }
   }
+});
+
+test('should keep a frame past the end on the last frame', () => {
+  const modelData = {
+    ...createModelData(),
+    sequences: [{ label: 'sequence', fps: 30, numFrames: 5, bbmin: [0, 0, 0], bbmax: [0, 0, 0] }],
+    bodyParts: [{}]
+  } as unknown as ModelData;
+  const meshRenderData: MeshRenderData = {
+    ...createMeshRenderData(),
+    geometryBuffers: [Array.from({ length: 5 }, () => new THREE.BufferAttribute(new Float32Array(9), 3))]
+  };
+  const controller = createModelController([[[createMesh()]]], [[[meshRenderData]]], modelData, new THREE.Group());
+
+  controller.setPause(true);
+
+  expect(controller.setFrame(5).frame).toBe(4);
 });

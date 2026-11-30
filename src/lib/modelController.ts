@@ -305,7 +305,7 @@ export const createModelController = (
      */
     setFrame: (frame: number) => {
       const { numFrames, fps } = modelData.sequences[activeSequenceIndex];
-      const safeFrame = Math.min(Math.max(frame, 0), numFrames);
+      const safeFrame = Math.min(Math.max(frame, 0), numFrames - 1);
       const duration = numFrames / fps;
       const specifiedTime = (duration / numFrames) * safeFrame;
 
