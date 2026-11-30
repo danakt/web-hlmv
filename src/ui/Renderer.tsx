@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import styles from './Renderer.module.css';
 import { ResetViewIcon } from './icons';
+import { WeaponOverlay } from './WeaponOverlay';
+import type { ViewMode, WeaponSettings } from './useWeaponSettings';
 import { ModelData, parseModel } from '../lib/modelDataParser';
 import { buildTexture } from '../lib/textureBuilder';
 import { prepareRenderData, createModelMeshes, createContainer, disposeContainer } from '../lib/modelRenderer';
@@ -15,6 +17,8 @@ import {
   createTimer,
   createScene
 } from '../lib/screneRenderer';
+import { getVerticalFov } from '../lib/weaponFrame';
+import { createWeaponCamera, placeWeaponCamera, setContainerMirror } from '../lib/weaponView';
 
 const useAnimationFrame = (callback: () => void) => {
   const callbackRef = React.useRef(callback);
@@ -60,6 +64,8 @@ type Props = {
   modelBuffer: ArrayBuffer;
   setModelController: (controller: ModelController) => void;
   setModelData: (modelData: ModelData) => void;
+  viewMode: ViewMode;
+  weaponSettings: WeaponSettings;
 };
 
 export const Renderer = React.memo((props: Props) => {
@@ -71,6 +77,8 @@ export const Renderer = React.memo((props: Props) => {
 
   // Camera
   const camera = React.useMemo(() => createCamera(), []);
+  const weaponCamera = React.useMemo(() => createWeaponCamera(), []);
+  const isWeaponView = props.viewMode === 'weapon';
   const timer = React.useMemo(() => createTimer(), []);
   React.useEffect(() => () => timer.dispose(), [timer]);
 
@@ -144,6 +152,17 @@ export const Renderer = React.memo((props: Props) => {
     }
   }, [container, scene, lights]);
 
+  React.useEffect(() => {
+    setContainerMirror(container, isWeaponView && props.weaponSettings.isMirrored);
+  }, [container, isWeaponView, props.weaponSettings.isMirrored]);
+
+  // The orbit camera stays where it was while the weapon view is on
+  React.useEffect(() => {
+    if (orbitControls) {
+      orbitControls.enabled = !isWeaponView;
+    }
+  }, [orbitControls, isWeaponView]);
+
   // Update model data
   React.useEffect(() => props.setModelData(modelData), [modelData]);
 
@@ -152,7 +171,7 @@ export const Renderer = React.memo((props: Props) => {
 
   // Updating animation frame
   useAnimationFrame(() => {
-    if (orbitControls) {
+    if (orbitControls && !isWeaponView) {
       orbitControls.update();
     }
 
@@ -160,8 +179,12 @@ export const Renderer = React.memo((props: Props) => {
     const delta = timer.getDelta();
     controller.update(delta);
 
+    if (isWeaponView) {
+      placeWeaponCamera(weaponCamera, container);
+    }
+
     if (renderer) {
-      renderer.render(scene, camera);
+      renderer.render(scene, isWeaponView ? weaponCamera : camera);
     }
   });
 
@@ -170,21 +193,35 @@ export const Renderer = React.memo((props: Props) => {
       return;
     }
 
-    camera.aspect = viewportSize.width / viewportSize.height;
+    const aspect = viewportSize.width / viewportSize.height;
+    camera.aspect = aspect;
     camera.updateProjectionMatrix();
+
+    weaponCamera.aspect = aspect;
+    weaponCamera.fov = getVerticalFov(props.weaponSettings.fov, aspect);
+    weaponCamera.updateProjectionMatrix();
 
     if (renderer) {
       renderer.setSize(viewportSize.width, viewportSize.height);
     }
-  }, [viewportSize, camera, renderer]);
+  }, [viewportSize, camera, weaponCamera, renderer, props.weaponSettings.fov]);
 
   return (
     <div ref={wrapperRef} className={styles.wrapper}>
       <canvas ref={canvasRef} className={styles.canvas} />
 
-      <button type="button" className={styles.resetButton} title="Center view" onClick={() => orbitControls?.reset()}>
-        <ResetViewIcon />
-      </button>
+      {isWeaponView ? (
+        <WeaponOverlay
+          width={viewportSize.width}
+          height={viewportSize.height}
+          showCrosshair={props.weaponSettings.showCrosshair}
+          showGuidelines={props.weaponSettings.showGuidelines}
+        />
+      ) : (
+        <button type="button" className={styles.resetButton} title="Center view" onClick={() => orbitControls?.reset()}>
+          <ResetViewIcon />
+        </button>
+      )}
     </div>
   );
 });

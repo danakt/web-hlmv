@@ -41,3 +41,37 @@
     height: 36px;
   }
 }
+
+.viewModes {
+  display: flex;
+  flex: none;
+  margin-left: auto;
+  padding: 2px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.viewMode {
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #bbb;
+  font: inherit;
+  cursor: pointer;
+}
+
+.viewMode:hover {
+  color: #fff;
+}
+
+.viewMode[aria-pressed='true'] {
+  background: #2fa1d6;
+  color: #fff;
+}
+
+.viewMode:focus-visible {
+  outline: 2px solid #2fa1d6;
+  outline-offset: 1px;
+}

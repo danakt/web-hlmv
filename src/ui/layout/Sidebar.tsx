@@ -24,7 +24,12 @@ export const Sidebar = (props: Props) => {
 
   return (
     <Tabs.Root
-      className={cx(styles.sidebar, props.isCollapsed && styles.collapsed)}
+      className={cx(
+        styles.sidebar,
+        props.isCollapsed && styles.collapsed,
+        // Four labels do not fit into the panel width
+        props.tabs.length > 3 && styles.compact
+      )}
       value={activeTab}
       onValueChange={setStoredTab}
       orientation={props.isCollapsed ? 'vertical' : 'horizontal'}

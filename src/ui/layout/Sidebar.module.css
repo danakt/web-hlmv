@@ -81,6 +81,14 @@
   width: 40px;
 }
 
+.compact .trigger:not([data-state='active']) {
+  flex: none;
+}
+
+.compact .trigger:not([data-state='active']) .label {
+  display: none;
+}
+
 .collapsed .collapseButton {
   width: auto;
 }

@@ -245,3 +245,59 @@
     height: 36px;
   }
 }
+
+.numberInput {
+  width: 0;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid #3a3a3a;
+  border-radius: 4px;
+  background: #303030;
+  color: #eee;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.numberInput:focus-visible {
+  outline: 2px solid #2fa1d6;
+  outline-offset: -1px;
+}
+
+.checkboxRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  color: #eee;
+  cursor: pointer;
+  user-select: none;
+}
+
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid #4a4a4a;
+  border-radius: 3px;
+  background: #303030;
+  color: #fff;
+  cursor: pointer;
+}
+
+.checkbox[data-state='checked'] {
+  border-color: #2fa1d6;
+  background: #2fa1d6;
+}
+
+.checkbox:focus-visible {
+  outline: 2px solid #2fa1d6;
+  outline-offset: 2px;
+}
+
+.checkboxIndicator {
+  display: flex;
+}

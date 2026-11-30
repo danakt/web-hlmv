@@ -14,6 +14,8 @@ import { TopBar } from './TopBar';
 import styles from './App.module.css';
 import { usePersistentState } from './usePersistentState';
 import { useModelControls } from './useModelControls';
+import { useWeaponSettings, type ViewMode } from './useWeaponSettings';
+import { isViewModel } from '../lib/weaponFrame';
 
 // Loaded on demand so the start screen does not wait for three.js
 const Renderer = React.lazy(() => import('./Renderer.js').then(module => ({ default: module.Renderer })));
@@ -30,6 +32,14 @@ export const App = () => {
   const [demoFileUrl] = React.useState(leetModel);
   const [isSidebarCollapsed, setSidebarCollapsed] = usePersistentState<boolean>('__hlmv_sidebar_collapsed', false);
   const loadedControls = useModelControls(modelData, modelController);
+  const [viewMode, setViewMode] = React.useState<ViewMode>('orbit');
+  const [weaponSettings, updateWeaponSettings] = useWeaponSettings();
+
+  React.useEffect(() => {
+    if (modelData) {
+      setViewMode(isViewModel(modelData.header.name) ? 'weapon' : 'orbit');
+    }
+  }, [modelData]);
 
   return (
     <FileContainer defaultFileUrl={isDemoShowed ? demoFileUrl : null}>
@@ -48,7 +58,14 @@ export const App = () => {
 
                       <AppLayout
                         isSidebarCollapsed={isSidebarCollapsed}
-                        topBar={<TopBar modelName={controls?.modelData.header.name} onOpenFile={open} />}
+                        topBar={
+                          <TopBar
+                            modelName={controls?.modelData.header.name}
+                            onOpenFile={open}
+                            viewMode={controls && viewMode}
+                            onViewModeChange={setViewMode}
+                          />
+                        }
                         viewport={
                           <React.Fragment>
                             {(isDragActive || (!buffer && !isLoading)) && (
@@ -69,6 +86,8 @@ export const App = () => {
                                   modelBuffer={buffer}
                                   setModelController={setModelController}
                                   setModelData={setModelData}
+                                  viewMode={viewMode}
+                                  weaponSettings={weaponSettings}
                                 />
                               </React.Suspense>
                             )}
@@ -89,6 +108,9 @@ export const App = () => {
                               backgroundColor={backgroundColor}
                               onBackgroundColorUpdate={setBackgroundColor}
                               controls={controls}
+                              viewMode={viewMode}
+                              weaponSettings={weaponSettings}
+                              onWeaponSettingsChange={updateWeaponSettings}
                             />
                           </React.Suspense>
                         }
