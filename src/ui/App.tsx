@@ -16,6 +16,7 @@ import { usePersistentState } from './usePersistentState';
 import { useModelControls } from './useModelControls';
 import { useWeaponSettings, type ViewMode } from './useWeaponSettings';
 import { isViewModel } from '../lib/weaponFrame';
+import { useTextureView } from './useTextureView';
 
 // Loaded on demand so the start screen does not wait for three.js
 const Renderer = React.lazy(() => import('./Renderer.js').then(module => ({ default: module.Renderer })));
@@ -23,15 +24,23 @@ const ViewerSidebar = React.lazy(() =>
   import('./ViewerSidebar.js').then(module => ({ default: module.ViewerSidebar }))
 );
 const Timeline = React.lazy(() => import('./Timeline.js').then(module => ({ default: module.Timeline })));
+const TextureViewport = React.lazy(() =>
+  import('./TextureViewport.js').then(module => ({ default: module.TextureViewport }))
+);
+
+type LoadedModel = { buffer: ArrayBuffer; modelData: ModelData; controller: ModelController };
 
 /** Is need to show demo */
 export const App = () => {
-  const [modelController, setModelController] = React.useState<ModelController | undefined>(undefined);
-  const [modelData, setModelData] = React.useState<ModelData | undefined>(undefined);
+  const [loadedModel, setLoadedModel] = React.useState<LoadedModel>();
+  const modelData = loadedModel?.modelData;
   const [isDemoShowed] = React.useState(location.search.indexOf('?demo') === 0);
   const [demoFileUrl] = React.useState(leetModel);
   const [isSidebarCollapsed, setSidebarCollapsed] = usePersistentState<boolean>('__hlmv_sidebar_collapsed', false);
-  const loadedControls = useModelControls(modelData, modelController);
+  const [tab, setTab] = usePersistentState<string>('__hlmv_sidebar_tab', 'display');
+  const isTextureTab = tab === 'textures';
+  const loadedControls = useModelControls(modelData, loadedModel?.controller, !isTextureTab);
+  const textureView = useTextureView(loadedControls, isTextureTab);
   const [viewMode, setViewMode] = React.useState<ViewMode>('orbit');
   const [weaponSettings, updateWeaponSettings] = useWeaponSettings();
 
@@ -50,7 +59,8 @@ export const App = () => {
               <input {...getInputProps()} />
               <BackgroundContainer>
                 {({ backgroundColor }, { setBackgroundColor }) => {
-                  const controls = buffer && !isLoading ? loadedControls : undefined;
+                  const controls = !isLoading && loadedModel?.buffer === buffer ? loadedControls : undefined;
+                  const showTextures = Boolean(controls && isTextureTab);
 
                   return (
                     <React.Fragment>
@@ -84,17 +94,29 @@ export const App = () => {
                               <React.Suspense fallback={<LoadingScreen>Loading...</LoadingScreen>}>
                                 <Renderer
                                   modelBuffer={buffer}
-                                  setModelController={setModelController}
-                                  setModelData={setModelData}
+                                  onModelLoad={setLoadedModel}
                                   viewMode={viewMode}
                                   weaponSettings={weaponSettings}
+                                  hidden={showTextures}
+                                />
+                              </React.Suspense>
+                            )}
+
+                            {showTextures && buffer && controls && textureView.texture && (
+                              <React.Suspense fallback={<LoadingScreen>Loading...</LoadingScreen>}>
+                                <TextureViewport
+                                  buffer={buffer}
+                                  model={controls.modelData}
+                                  texture={textureView.texture}
+                                  view={textureView}
                                 />
                               </React.Suspense>
                             )}
                           </React.Fragment>
                         }
                         timeline={
-                          controls && (
+                          controls &&
+                          !showTextures && (
                             <React.Suspense fallback={null}>
                               <Timeline {...controls} />
                             </React.Suspense>
@@ -111,6 +133,10 @@ export const App = () => {
                               viewMode={viewMode}
                               weaponSettings={weaponSettings}
                               onWeaponSettingsChange={updateWeaponSettings}
+                              tab={tab}
+                              onTabChange={setTab}
+                              textureView={textureView}
+                              buffer={buffer}
                             />
                           </React.Suspense>
                         }

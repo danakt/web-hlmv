@@ -28,9 +28,6 @@ export const RGBA_SIZE = 4;
 /** Total size of a palette, in bytes. */
 export const PALETTE_SIZE = PALETTE_ENTRIES * RGB_SIZE;
 
-/** The index in a palette where the alpha color is stored. Used for transparent textures. */
-export const PALETTE_ALPHA_INDEX = 255 * RGB_SIZE;
-
 /** Triangle fan type */
 export const TRIANGLE_FAN = 0;
 

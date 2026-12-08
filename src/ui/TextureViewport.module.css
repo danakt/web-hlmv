@@ -1,0 +1,22 @@
+.viewport,
+.scroll {
+  position: absolute;
+  inset: 0;
+}
+
+.scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.scroll:focus-visible {
+  outline: 2px solid #2fa1d6;
+  outline-offset: -2px;
+}
+
+.canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}

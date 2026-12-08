@@ -3,7 +3,6 @@ import * as Tabs from '@radix-ui/react-tabs';
 import styles from './Sidebar.module.css';
 import { cx } from '../cx';
 import { CollapseIcon } from '../icons';
-import { usePersistentState } from '../usePersistentState';
 
 export type SidebarTab = {
   id: string;
@@ -14,13 +13,14 @@ export type SidebarTab = {
 
 type Props = {
   tabs: SidebarTab[];
+  tab: string;
+  onTabChange: (tab: string) => void;
   isCollapsed: boolean;
   onCollapsedChange: (isCollapsed: boolean) => void;
 };
 
 export const Sidebar = (props: Props) => {
-  const [storedTab, setStoredTab] = usePersistentState<string>('__hlmv_sidebar_tab', props.tabs[0].id);
-  const activeTab = props.tabs.some(tab => tab.id === storedTab) ? storedTab : props.tabs[0].id;
+  const activeTab = props.tabs.some(tab => tab.id === props.tab) ? props.tab : props.tabs[0].id;
 
   return (
     <Tabs.Root
@@ -31,7 +31,7 @@ export const Sidebar = (props: Props) => {
         props.tabs.length > 3 && styles.compact
       )}
       value={activeTab}
-      onValueChange={setStoredTab}
+      onValueChange={props.onTabChange}
       orientation={props.isCollapsed ? 'vertical' : 'horizontal'}
       activationMode="manual"
     >
@@ -43,6 +43,7 @@ export const Sidebar = (props: Props) => {
               value={tab.id}
               className={styles.trigger}
               title={tab.label}
+              aria-label={tab.label}
               onClick={() => props.isCollapsed && props.onCollapsedChange(false)}
             >
               {tab.icon}

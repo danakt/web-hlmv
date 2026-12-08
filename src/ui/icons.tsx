@@ -81,6 +81,14 @@ export const SequencesIcon = () => (
   </Icon>
 );
 
+export const TexturesIcon = () => (
+  <Icon>
+    <rect x="1.5" y="1.5" width="13" height="13" rx="1" />
+    <circle cx="5.25" cy="5.25" r="1" />
+    <path d="M1.5 12l4-3 2 1.5 3.5-4 3.5 3" />
+  </Icon>
+);
+
 export const WeaponIcon = () => (
   <Icon>
     <circle cx="8" cy="8" r="5" />
