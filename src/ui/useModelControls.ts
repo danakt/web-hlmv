@@ -22,7 +22,11 @@ export type ModelControls = {
 /**
  * Mirrors the model controller's playback state into React
  */
-export const useModelControls = (modelData?: ModelData, controller?: ModelController): ModelControls | undefined => {
+export const useModelControls = (
+  modelData?: ModelData,
+  controller?: ModelController,
+  isRendering = true
+): ModelControls | undefined => {
   // The state is tied to its controller, so a newly loaded model never sees the previous model's sequence index
   const [entry, setEntry] = React.useState<{ controller: ModelController; state: ModelState }>();
   const prevPausedRef = React.useRef(false);
@@ -32,7 +36,7 @@ export const useModelControls = (modelData?: ModelData, controller?: ModelContro
 
   // Updating animation frame index
   React.useEffect(() => {
-    if (!controller || !modelData || activeSequence === undefined) {
+    if (!isRendering || !controller || !modelData || activeSequence === undefined) {
       return;
     }
 
@@ -40,7 +44,7 @@ export const useModelControls = (modelData?: ModelData, controller?: ModelContro
     const intervalId = setInterval(() => setEntry({ controller, state: controller.getCurrentState() }), frameDelay);
 
     return () => clearInterval(intervalId);
-  }, [controller, modelData, activeSequence]);
+  }, [controller, modelData, activeSequence, isRendering]);
 
   if (!controller || !modelData || !state) {
     return undefined;

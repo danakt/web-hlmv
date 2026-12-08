@@ -4,6 +4,7 @@ import * as png from 'fast-png';
 import { toMatchImageSnapshot } from 'jest-image-snapshot';
 import { parseModel } from '../modelDataParser';
 import { buildTexture } from '../textureBuilder';
+import { NF_MASKED, PALETTE_SIZE } from '../../const/constants';
 
 // Extending jest's expect
 expect.extend({ toMatchImageSnapshot });
@@ -24,6 +25,16 @@ const leetBuffer = fs.readFileSync(leetPath).buffer as ArrayBuffer;
 const leetModelData = parseModel(leetBuffer);
 
 describe('test textures building', () => {
+  test('makes only palette index 255 transparent in masked textures', () => {
+    const buffer = new ArrayBuffer(2 + PALETTE_SIZE);
+    const bytes = new Uint8Array(buffer);
+    bytes.set([255, 0, 4, 5, 6]);
+    bytes.set([4, 5, 6], bytes.length - 3);
+    const texture = { name: 'mask', width: 2, height: 1, index: 0, flags: NF_MASKED };
+    expect(Array.from(buildTexture(buffer, texture))).toEqual([0, 0, 0, 0, 4, 5, 6, 255]);
+    expect(Array.from(buildTexture(buffer, { ...texture, flags: 0 }))).toEqual([4, 5, 6, 255, 4, 5, 6, 255]);
+  });
+
   test('just building texture without errors', () => {
     const texture = leetModelData.textures[0];
     buildTexture(leetBuffer, texture);

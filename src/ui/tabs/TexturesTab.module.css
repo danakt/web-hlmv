@@ -1,0 +1,62 @@
+.list,
+.groups {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list {
+  max-height: 12rem;
+  overflow-y: auto;
+}
+
+.item {
+  justify-content: space-between;
+}
+
+.item > :last-child {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.item[aria-pressed='true'] {
+  background: #205775;
+  color: #fff;
+}
+
+.details {
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 12px;
+}
+
+.zoom {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.zoom output {
+  min-width: 6ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.zoom button[aria-pressed='true'] {
+  border-color: #2fa1d6;
+}
+
+.zoom button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.groups {
+  padding-left: 14px;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  margin-left: auto;
+}

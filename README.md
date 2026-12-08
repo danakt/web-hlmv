@@ -11,6 +11,7 @@ This repo contains the source code powering [danakt.com/web-hlmv](https://danakt
 - Switch body parts and see the model summary: bones, hitboxes, textures and more
 - View `v_` weapon models from the player's eyes, with FOV, crosshair, guidelines and the right hand option
 - Chrome and additive textures
+- Inspect textures and UV maps, and export textures as PNG
 - Works on phones
 - Keyboard shortcuts: <kbd>Space</kbd> plays and pauses, <kbd>←</kbd> <kbd>→</kbd> step frames
 
@@ -38,7 +39,6 @@ Every push to `master` is deployed to GitHub Pages by the [Deploy](.github/workf
 
 ## Todo
 
-- Add viewing textures: 2D preview, UV map, export to PNG, texture flags
 - Show bones, hitboxes, attachments and eye position
 - Add render modes: wireframe, flat and smooth shading
 - Add ground with mirroring

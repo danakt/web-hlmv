@@ -1,11 +1,13 @@
 import * as React from 'react';
 import type { ModelControls } from './useModelControls';
 import { Sidebar, type SidebarTab } from './layout/Sidebar';
-import { DisplayIcon, ModelIcon, SequencesIcon, WeaponIcon } from './icons';
+import { DisplayIcon, ModelIcon, SequencesIcon, TexturesIcon, WeaponIcon } from './icons';
 import { DisplayTab } from './tabs/DisplayTab';
 import { ModelTab } from './tabs/ModelTab';
 import { SequencesTab } from './tabs/SequencesTab';
 import { WeaponTab } from './tabs/WeaponTab';
+import { TexturesTab } from './tabs/TexturesTab';
+import type { TextureView } from './useTextureView';
 import type { ViewMode, WeaponSettings } from './useWeaponSettings';
 
 type Props = {
@@ -17,6 +19,10 @@ type Props = {
   viewMode: ViewMode;
   weaponSettings: WeaponSettings;
   onWeaponSettingsChange: (patch: Partial<WeaponSettings>) => void;
+  tab: string;
+  onTabChange: (tab: string) => void;
+  buffer: ArrayBuffer | null;
+  textureView: TextureView;
 };
 
 /**
@@ -41,6 +47,15 @@ export const ViewerSidebar = (props: Props) => {
     );
   }
 
+  if (props.controls && props.buffer) {
+    tabs.push({
+      id: 'textures',
+      label: 'Textures',
+      icon: <TexturesIcon />,
+      content: <TexturesTab buffer={props.buffer} model={props.controls.modelData} view={props.textureView} />
+    });
+  }
+
   if (props.controls && props.viewMode === 'weapon') {
     tabs.push({
       id: 'weapon',
@@ -50,5 +65,13 @@ export const ViewerSidebar = (props: Props) => {
     });
   }
 
-  return <Sidebar tabs={tabs} isCollapsed={props.isCollapsed} onCollapsedChange={props.onCollapsedChange} />;
+  return (
+    <Sidebar
+      tabs={tabs}
+      tab={props.tab}
+      onTabChange={props.onTabChange}
+      isCollapsed={props.isCollapsed}
+      onCollapsedChange={props.onCollapsedChange}
+    />
+  );
 };

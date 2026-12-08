@@ -22,7 +22,7 @@ import { createWeaponCamera, placeWeaponCamera, setContainerMirror } from '../li
 
 const useAnimationFrame = (callback: () => void) => {
   const callbackRef = React.useRef(callback);
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     callbackRef.current = callback;
   }, [callback]);
 
@@ -62,10 +62,10 @@ const useElementSize = (ref: React.RefObject<HTMLElement | null>) => {
 
 type Props = {
   modelBuffer: ArrayBuffer;
-  setModelController: (controller: ModelController) => void;
-  setModelData: (modelData: ModelData) => void;
+  onModelLoad: (model: { buffer: ArrayBuffer; controller: ModelController; modelData: ModelData }) => void;
   viewMode: ViewMode;
   weaponSettings: WeaponSettings;
+  hidden: boolean;
 };
 
 export const Renderer = React.memo((props: Props) => {
@@ -159,23 +159,23 @@ export const Renderer = React.memo((props: Props) => {
   // The orbit camera stays where it was while the weapon view is on
   React.useEffect(() => {
     if (orbitControls) {
-      orbitControls.enabled = !isWeaponView;
+      orbitControls.enabled = !isWeaponView && !props.hidden;
     }
-  }, [orbitControls, isWeaponView]);
+  }, [orbitControls, isWeaponView, props.hidden]);
 
-  // Update model data
-  React.useEffect(() => props.setModelData(modelData), [modelData]);
-
-  // Update controller
-  React.useEffect(() => props.setModelController(controller), [controller]);
+  React.useEffect(() => {
+    props.onModelLoad({ buffer: props.modelBuffer, modelData, controller });
+  }, [props.onModelLoad, props.modelBuffer, modelData, controller]);
 
   // Updating animation frame
   useAnimationFrame(() => {
+    timer.update();
+    if (props.hidden) return;
+
     if (orbitControls && !isWeaponView) {
       orbitControls.update();
     }
 
-    timer.update();
     const delta = timer.getDelta();
     controller.update(delta);
 
@@ -207,7 +207,7 @@ export const Renderer = React.memo((props: Props) => {
   }, [viewportSize, camera, weaponCamera, renderer, props.weaponSettings.fov]);
 
   return (
-    <div ref={wrapperRef} className={styles.wrapper}>
+    <div ref={wrapperRef} className={styles.wrapper} hidden={props.hidden}>
       <canvas ref={canvasRef} className={styles.canvas} />
 
       {isWeaponView ? (

@@ -3,7 +3,7 @@ import * as RadixCheckbox from '@radix-ui/react-checkbox';
 import styles from './controls.module.css';
 
 type Props = {
-  label: string;
+  label: React.ReactNode;
   checked: boolean;
   onChange: (checked: boolean) => void;
 };
