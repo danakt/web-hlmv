@@ -12,9 +12,10 @@ import type { ModelControls } from './useModelControls';
 
 const EMPTY_SELECTION = new Set<string>();
 
-const createView = (model: ModelData | undefined) => ({
+const createView = (model: ModelData | undefined, textureIndex = 0) => ({
   model,
-  textureIndex: 0,
+  // Kept across a model change so replacing a texture does not jump back to the first one
+  textureIndex: model && textureIndex < model.textures.length ? textureIndex : 0,
   zoom: null as number | null,
   showUV: false,
   selections: new Map<number, Set<string>>()
@@ -24,7 +25,7 @@ export const useTextureView = (controls: ModelControls | undefined, active: bool
   const model = controls?.modelData;
   const [view, setView] = React.useState(() => createView(model));
   const [size, setSize] = React.useState({ width: 0, height: 0 });
-  if (view.model !== model) setView(createView(model));
+  if (view.model !== model) setView(createView(model, view.textureIndex));
 
   const { textureIndex, zoom, showUV, selections } = view;
   const texture = model?.textures[textureIndex];

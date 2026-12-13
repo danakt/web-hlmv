@@ -3,29 +3,46 @@ import type { ModelData } from '../../lib/modelDataParser';
 import { formatTextureFlags, stepTextureZoom } from '../../lib/textureInspection';
 import type { TextureView } from '../useTextureView';
 import { Checkbox } from '../controls/Checkbox';
-import { exportTexturePNG } from '../textureCanvas';
+import { exportModel, exportTexturePNG, readImageRGBA } from '../textureCanvas';
+import { replaceTexture } from '../../lib/textureEncoder';
 import styles from './tabs.module.css';
 import controlStyles from '../controls/controls.module.css';
 import textureStyles from './TexturesTab.module.css';
 
 type Props = {
   buffer: ArrayBuffer;
+  onBufferChange: (buffer: ArrayBuffer) => void;
   model: ModelData;
   view: TextureView;
 };
 
-export const TexturesTab = ({ buffer, model, view }: Props) => {
+export const TexturesTab = ({ buffer, onBufferChange, model, view }: Props) => {
   const { texture, groups, selection, scale, isFit, showUV, isChrome } = view;
-  const [exportError, setExportError] = React.useState(false);
+  const [error, setError] = React.useState<string>();
+  const fileInput = React.useRef<HTMLInputElement>(null);
 
   if (!texture) return <p className={styles.section}>No textures in this model.</p>;
 
   const exportTexture = async () => {
-    setExportError(false);
+    setError(undefined);
     try {
       await exportTexturePNG(buffer, texture);
     } catch {
-      setExportError(true);
+      setError('Could not export PNG.');
+    }
+  };
+
+  const changeTexture = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setError(undefined);
+    try {
+      // The image is scaled to the texture size: mesh UVs are in texture pixels
+      const rgba = await readImageRGBA(file, texture.width, texture.height);
+      onBufferChange(replaceTexture(buffer, texture, rgba));
+    } catch {
+      setError('Could not read image.');
     }
   };
 
@@ -41,7 +58,7 @@ export const TexturesTab = ({ buffer, model, view }: Props) => {
                 className={`${styles.sequenceItem} ${textureStyles.item}`}
                 aria-pressed={index === view.textureIndex}
                 onClick={() => {
-                  setExportError(false);
+                  setError(undefined);
                   view.selectTexture(index);
                 }}
               >
@@ -126,10 +143,19 @@ export const TexturesTab = ({ buffer, model, view }: Props) => {
       </section>
 
       <section className={styles.section} aria-label="Export">
-        <button type="button" className={controlStyles.button} onClick={exportTexture}>
-          Export texture
-        </button>
-        {exportError && <p role="alert">Could not export PNG.</p>}
+        <div className={textureStyles.actions}>
+          <button type="button" className={controlStyles.button} onClick={exportTexture}>
+            Export texture
+          </button>
+          <button type="button" className={controlStyles.button} onClick={() => fileInput.current?.click()}>
+            Change texture
+          </button>
+          <input ref={fileInput} type="file" accept="image/png" hidden onChange={changeTexture} />
+          <button type="button" className={controlStyles.button} onClick={() => exportModel(buffer, model.header.name)}>
+            Export mdl
+          </button>
+        </div>
+        {error && <p role="alert">{error}</p>}
       </section>
     </div>
   );

@@ -22,6 +22,7 @@ type Props = {
   tab: string;
   onTabChange: (tab: string) => void;
   buffer: ArrayBuffer | null;
+  onBufferChange: (buffer: ArrayBuffer) => void;
   textureView: TextureView;
 };
 
@@ -52,7 +53,14 @@ export const ViewerSidebar = (props: Props) => {
       id: 'textures',
       label: 'Textures',
       icon: <TexturesIcon />,
-      content: <TexturesTab buffer={props.buffer} model={props.controls.modelData} view={props.textureView} />
+      content: (
+        <TexturesTab
+          buffer={props.buffer}
+          onBufferChange={props.onBufferChange}
+          model={props.controls.modelData}
+          view={props.textureView}
+        />
+      )
     });
   }
 

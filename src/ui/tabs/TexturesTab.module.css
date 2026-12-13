@@ -60,3 +60,9 @@
   flex: none;
   margin-left: auto;
 }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
