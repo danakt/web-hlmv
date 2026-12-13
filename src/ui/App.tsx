@@ -52,7 +52,7 @@ export const App = () => {
 
   return (
     <FileContainer defaultFileUrl={isDemoShowed ? demoFileUrl : null}>
-      {({ buffer, isLoading }, { setFile, setFileUrl }) => (
+      {({ buffer, isLoading }, { setFile, setFileUrl, setBuffer }) => (
         <DropzoneContainer noClick noKeyboard onDrop={files => setFile(files[0])}>
           {({ getRootProps, getInputProps, isDragActive, open }) => (
             <div {...getRootProps()}>
@@ -137,6 +137,7 @@ export const App = () => {
                               onTabChange={setTab}
                               textureView={textureView}
                               buffer={buffer}
+                              onBufferChange={setBuffer}
                             />
                           </React.Suspense>
                         }

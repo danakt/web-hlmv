@@ -61,14 +61,31 @@ export const drawUVPaths = (
   }
 };
 
+/** Reads an image file scaled to the given size, as RGBA pixels */
+export const readImageRGBA = async (file: Blob, width: number, height: number) => {
+  const bitmap = await createImageBitmap(file);
+  const context = createCanvas(width, height).getContext('2d');
+  if (!context) throw new Error('Canvas is not available');
+  context.drawImage(bitmap, 0, 0, width, height);
+  bitmap.close();
+  return context.getImageData(0, 0, width, height).data;
+};
+
 export const exportTexturePNG = async (buffer: ArrayBuffer, texture: Texture) => {
   const canvas = createTextureImage(buffer, texture);
   const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'));
   if (!blob) throw new Error('PNG encoding failed');
+  downloadBlob(blob, getTextureFileName(texture.name));
+};
+
+export const exportModel = (buffer: ArrayBuffer, name: string) =>
+  downloadBlob(new Blob([buffer], { type: 'application/octet-stream' }), getTextureFileName(name, 'mdl'));
+
+const downloadBlob = (blob: Blob, name: string) => {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = getTextureFileName(texture.name);
+  link.download = name;
   document.body.append(link);
   link.click();
   link.remove();

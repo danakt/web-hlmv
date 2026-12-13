@@ -8,6 +8,7 @@ type Data = {
 type Actions = {
   setFile: (file: File) => void;
   setFileUrl: (fileUrl: string) => void;
+  setBuffer: (buffer: ArrayBuffer) => void;
 };
 
 type Props = {
@@ -57,7 +58,8 @@ export const FileContainer = (props: Props) => {
         { buffer, isLoading },
         {
           setFile: loadFile,
-          setFileUrl
+          setFileUrl,
+          setBuffer
         }
       )}
     </React.Fragment>

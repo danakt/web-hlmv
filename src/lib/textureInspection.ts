@@ -149,12 +149,12 @@ export const wheelTextureZoom = (scale: number, deltaPixels: number) => {
   return Math.min(Math.max(scale, MAX_ZOOM), Math.max(Math.min(scale, MIN_ZOOM), next));
 };
 
-export const getTextureFileName = (name: string) => {
+export const getTextureFileName = (name: string, extension = 'png') => {
   const stem = name
     .split(/[/\\]/)
     .pop()
     ?.replace(/\.[^.]*$/, '')
     .replace(/[<>:"|?*\x00-\x1f]/g, '_')
     .trim();
-  return `${stem || 'texture'}.png`;
+  return `${stem || (extension === 'png' ? 'texture' : 'model')}.${extension}`;
 };
