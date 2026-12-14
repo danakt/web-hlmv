@@ -62,3 +62,16 @@ describe('test textures building', () => {
     expect(Buffer.from(buildedSkin)).toMatchImageSnapshot();
   });
 });
+
+// A cut-short download: the header still names the full length, the last texture loses its palette
+test('opens a model that is shorter than its header says', () => {
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  const cutBuffer = leetBuffer.slice(0, leetModelData.header.length - 100);
+  const modelData = parseModel(cutBuffer);
+
+  expect(warn).toHaveBeenCalled();
+  for (const texture of modelData.textures) {
+    expect(buildTexture(cutBuffer, texture)).toHaveLength(texture.width * texture.height * 4);
+  }
+  warn.mockRestore();
+});

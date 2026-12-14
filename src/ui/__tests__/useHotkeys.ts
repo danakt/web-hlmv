@@ -42,3 +42,13 @@ test('leaves the arrows on a slider to the slider but keeps Space', () => {
   expect(getHotkey(keyDown(' ', target('[role="slider"]')))).toBe('space');
   expect(getHotkey(keyDown('ArrowLeft', target('[role="slider"]')))).toBeUndefined();
 });
+
+test('maps the up and down arrows, PageUp and PageDown to switching files', () => {
+  expect(getHotkey(keyDown('ArrowUp', target('div')))).toBe('prevFile');
+  expect(getHotkey(keyDown('ArrowDown', null))).toBe('nextFile');
+  expect(getHotkey(keyDown('ArrowDown', target('[role="slider"]')))).toBeUndefined();
+  expect(getHotkey(keyDown('PageUp', target('div')))).toBe('prevFile');
+  expect(getHotkey(keyDown('PageDown', target('button')))).toBe('nextFile');
+  expect(getHotkey(keyDown('PageDown', target('[role="slider"]')))).toBeUndefined();
+  expect(getHotkey(keyDown('PageDown', target('[role="combobox"]')))).toBeUndefined();
+});

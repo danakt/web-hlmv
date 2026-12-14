@@ -48,6 +48,18 @@ export const FolderIcon = () => (
   </Icon>
 );
 
+export const PlusIcon = () => (
+  <Icon>
+    <path d="M8 3v10M3 8h10" />
+  </Icon>
+);
+
+export const CloseIcon = () => (
+  <Icon>
+    <path d="M4 4l8 8M12 4l-8 8" />
+  </Icon>
+);
+
 export const ResetViewIcon = () => (
   <Icon>
     <path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9" />

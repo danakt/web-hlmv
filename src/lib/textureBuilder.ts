@@ -11,10 +11,12 @@ export const buildTexture = (buffer: ArrayBuffer, texture: structs.Texture): Uin
   const textureArea: number = texture.width * texture.height;
   const isTextureMasked: number = texture.flags & NF_MASKED;
 
-  const textureData = new Uint8Array(buffer, texture.index, textureArea);
+  // `subarray` stops at the end of a cut-short file: missing pixels stay transparent, a missing palette reads as black
+  const bytes = new Uint8Array(buffer);
+  const textureData = bytes.subarray(texture.index, texture.index + textureArea);
 
   // Palette of colors
-  const palette = new Uint8Array(buffer, texture.index + textureArea, PALETTE_SIZE);
+  const palette = bytes.subarray(texture.index + textureArea, texture.index + textureArea + PALETTE_SIZE);
 
   // Create new image buffer
   const imageBuffer = new Uint8ClampedArray(textureArea * RGBA_SIZE);
