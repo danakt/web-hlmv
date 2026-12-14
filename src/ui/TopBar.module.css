@@ -7,6 +7,13 @@
   padding: 0 8px;
 }
 
+.left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
 .openButton {
   display: flex;
   align-items: center;
@@ -74,4 +81,77 @@
 .viewMode:focus-visible {
   outline: 2px solid #2fa1d6;
   outline-offset: 1px;
+}
+
+.files {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  height: 32px;
+  padding: 2px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.fileButton {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #bbb;
+  cursor: pointer;
+}
+
+.fileButton:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.fileButton:focus-visible {
+  outline: 2px solid #2fa1d6;
+  outline-offset: 1px;
+}
+
+/* Nested to win over the shared select styles whatever the CSS order */
+.files .fileSelect {
+  /* Fixed width, so the buttons after it stay put while switching; shrinks only on narrow screens */
+  flex: 0 1 26ch;
+  width: 26ch;
+  border-color: transparent;
+  background: transparent;
+}
+
+.fileName {
+  min-width: 0;
+  padding: 0 8px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.fileCount {
+  flex: none;
+  /* The inline min-width counts characters only, not the padding */
+  box-sizing: content-box;
+  text-align: center;
+  padding: 0 4px;
+  color: #9a9a9a;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 767px) {
+  .files {
+    height: 36px;
+  }
+
+  .fileCount {
+    display: none;
+  }
 }

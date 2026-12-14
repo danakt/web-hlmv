@@ -4,6 +4,7 @@ import DropzoneContainer from 'react-dropzone';
 import type { ModelController } from '../lib/modelController';
 import type { ModelData } from '../lib/modelDataParser';
 import { LoadingScreen } from './LoadingScreen';
+import { ModelErrorBoundary } from './ModelErrorBoundary';
 import { GlobalStyles } from './GlobalStyles';
 import { Dropzone } from './Dropzone';
 import { BackgroundContainer } from './BackgroundContainer';
@@ -43,6 +44,8 @@ export const App = () => {
   const textureView = useTextureView(loadedControls, isTextureTab);
   const [viewMode, setViewMode] = React.useState<ViewMode>('orbit');
   const [weaponSettings, updateWeaponSettings] = useWeaponSettings();
+  // The folder button replaces the opened models, the plus button and dropping add to them
+  const replaceOnPickRef = React.useRef(false);
 
   React.useEffect(() => {
     if (modelData) {
@@ -52,8 +55,21 @@ export const App = () => {
 
   return (
     <FileContainer defaultFileUrl={isDemoShowed ? demoFileUrl : null}>
-      {({ buffer, isLoading }, { setFile, setFileUrl }) => (
-        <DropzoneContainer noClick noKeyboard onDrop={files => setFile(files[0])}>
+      {(
+        { buffer, isLoading, fileNames, fileIndex },
+        { addFiles, replaceFiles, selectFile, removeFile, setFileUrl }
+      ) => (
+        <DropzoneContainer
+          noClick
+          noKeyboard
+          onDrop={files => {
+            (replaceOnPickRef.current ? replaceFiles : addFiles)(files);
+            replaceOnPickRef.current = false;
+          }}
+          onFileDialogCancel={() => (replaceOnPickRef.current = false)}
+          // A dialog cancel isn't always reported, so a drag clears the flag too
+          onDragEnter={() => (replaceOnPickRef.current = false)}
+        >
           {({ getRootProps, getInputProps, isDragActive, open }) => (
             <div {...getRootProps()}>
               <input {...getInputProps()} />
@@ -71,9 +87,20 @@ export const App = () => {
                         topBar={
                           <TopBar
                             modelName={controls?.modelData.header.name}
-                            onOpenFile={open}
+                            onOpenFile={() => {
+                              replaceOnPickRef.current = true;
+                              open();
+                            }}
+                            onAddFiles={() => {
+                              replaceOnPickRef.current = false;
+                              open();
+                            }}
                             viewMode={controls && viewMode}
                             onViewModeChange={setViewMode}
+                            fileNames={fileNames}
+                            fileIndex={fileIndex}
+                            onSelectFile={selectFile}
+                            onRemoveFile={removeFile}
                           />
                         }
                         viewport={
@@ -81,7 +108,7 @@ export const App = () => {
                             {(isDragActive || (!buffer && !isLoading)) && (
                               <Dropzone backgroundColor={backgroundColor} isDragActive={isDragActive}>
                                 {isDragActive ? (
-                                  'Drop model here...'
+                                  'Drop models here...'
                                 ) : (
                                   <StartScreen demoFileUrl={demoFileUrl} selectFile={open} setFileUrl={setFileUrl} />
                                 )}
@@ -91,26 +118,30 @@ export const App = () => {
                             {isLoading && <LoadingScreen>Loading...</LoadingScreen>}
 
                             {buffer && !isLoading && (
-                              <React.Suspense fallback={<LoadingScreen>Loading...</LoadingScreen>}>
-                                <Renderer
-                                  modelBuffer={buffer}
-                                  onModelLoad={setLoadedModel}
-                                  viewMode={viewMode}
-                                  weaponSettings={weaponSettings}
-                                  hidden={showTextures}
-                                />
-                              </React.Suspense>
+                              <ModelErrorBoundary buffer={buffer}>
+                                <React.Suspense fallback={<LoadingScreen>Loading...</LoadingScreen>}>
+                                  <Renderer
+                                    modelBuffer={buffer}
+                                    onModelLoad={setLoadedModel}
+                                    viewMode={viewMode}
+                                    weaponSettings={weaponSettings}
+                                    hidden={showTextures}
+                                  />
+                                </React.Suspense>
+                              </ModelErrorBoundary>
                             )}
 
                             {showTextures && buffer && controls && textureView.texture && (
-                              <React.Suspense fallback={<LoadingScreen>Loading...</LoadingScreen>}>
-                                <TextureViewport
-                                  buffer={buffer}
-                                  model={controls.modelData}
-                                  texture={textureView.texture}
-                                  view={textureView}
-                                />
-                              </React.Suspense>
+                              <ModelErrorBoundary buffer={buffer}>
+                                <React.Suspense fallback={<LoadingScreen>Loading...</LoadingScreen>}>
+                                  <TextureViewport
+                                    buffer={buffer}
+                                    model={controls.modelData}
+                                    texture={textureView.texture}
+                                    view={textureView}
+                                  />
+                                </React.Suspense>
+                              </ModelErrorBoundary>
                             )}
                           </React.Fragment>
                         }

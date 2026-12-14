@@ -112,7 +112,15 @@ export const parseTriangles = (
 ): Int16Array[][][] =>
   meshes.map(bodyPart =>
     bodyPart.map(subModel =>
-      subModel.map(mesh => new Int16Array(buffer, mesh.triIndex, Math.floor((headerLength - mesh.triIndex) / 2)))
+      // A damaged file can be shorter than its header says, so read no further than the buffer ends
+      subModel.map(
+        mesh =>
+          new Int16Array(
+            buffer,
+            mesh.triIndex,
+            Math.floor((Math.min(headerLength, buffer.byteLength) - mesh.triIndex) / 2)
+          )
+      )
     )
   );
 
@@ -144,6 +152,10 @@ export const parseModel = (modelBuffer: ArrayBuffer) => {
   // Checking version of MDL file
   if (header.version !== VERSION) {
     throw new Error('Unsupported version of the MDL file');
+  }
+
+  if (header.length > modelBuffer.byteLength) {
+    console.warn('The MDL file is shorter than its header says, it may be damaged');
   }
 
   // Checking textures of the model
